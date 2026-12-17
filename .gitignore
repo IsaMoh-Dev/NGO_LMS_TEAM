@@ -1,0 +1,33 @@
+# ── Maven build output ──────────────────────────────────────
+target/
+
+# ── IDE ─────────────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
+*.classpath
+*.project
+.settings/
+
+# ── Uploaded files (runtime-generated, never commit) ────────
+backend/uploads/
+
+# ── Logs ────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── OS noise ────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Environment / secrets (NEVER commit these) ──────────────
+.env
+*.env
+*.env.*
+secrets.properties
+application-prod.properties
+application-local.properties
+
+# ── Spring Boot packaged jar ─────────────────────────────────
+*.jar
+*.war

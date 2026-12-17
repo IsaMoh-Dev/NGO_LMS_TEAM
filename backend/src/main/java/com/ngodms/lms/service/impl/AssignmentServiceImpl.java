@@ -1,0 +1,237 @@
+package com.ngodms.lms.service.impl;
+
+import com.ngodms.common.exception.BadRequestException;
+import com.ngodms.common.exception.ResourceNotFoundException;
+import com.ngodms.common.response.PagedResponse;
+import com.ngodms.lms.dto.request.AssignmentRequest;
+import com.ngodms.lms.dto.request.GradeSubmissionRequest;
+import com.ngodms.lms.dto.request.SubmissionRequest;
+import com.ngodms.lms.dto.response.AssignmentResponse;
+import com.ngodms.lms.dto.response.SubmissionResponse;
+import com.ngodms.lms.model.Assignment;
+import com.ngodms.lms.model.AssignmentSubmission;
+import com.ngodms.lms.repository.AssignmentRepository;
+import com.ngodms.lms.repository.AssignmentSubmissionRepository;
+import com.ngodms.lms.service.interfaces.AssignmentService;
+import com.ngodms.lms.service.interfaces.CourseService;
+import com.ngodms.user.model.User;
+import com.ngodms.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * Assignment lifecycle and submission grading. Staff create/update/grade
+ * assignments; enrolled students submit and view their own result.
+ */
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class AssignmentServiceImpl implements AssignmentService {
+
+    private static final Set<String> ALLOWED_STATUSES = Set.of("OPEN", "CLOSED", "ARCHIVED");
+
+    private final AssignmentRepository assignmentRepository;
+    private final AssignmentSubmissionRepository submissionRepository;
+    private final CourseService courseService;
+    private final UserRepository userRepository;
+
+    @Override
+    public PagedResponse<AssignmentResponse> getAssignmentsByCourse(Long courseId, Pageable pageable) {
+        courseService.findCourseOrThrow(courseId);
+        Page<Assignment> page = assignmentRepository.findByCourseId(courseId, pageable);
+        PagedResponse<AssignmentResponse> resp = new PagedResponse<>();
+        resp.setContent(page.getContent().stream().map(this::toResponse).toList());
+        resp.setPage(page.getNumber());
+        resp.setSize(page.getSize());
+        resp.setTotalElements(page.getTotalElements());
+        resp.setTotalPages(page.getTotalPages());
+        resp.setHasNext(page.hasNext());
+        return resp;
+    }
+
+    @Override
+    public AssignmentResponse getAssignmentById(Long id) {
+        return toResponse(findOrThrow(id));
+    }
+
+    @Override
+    @Transactional
+    public AssignmentResponse createAssignment(AssignmentRequest request) {
+        Assignment a = new Assignment();
+        a.setCourse(courseService.findCourseOrThrow(request.getCourseId()));
+        apply(a, request);
+        return toResponse(assignmentRepository.save(a));
+    }
+
+    @Override
+    @Transactional
+    public AssignmentResponse updateAssignment(Long id, AssignmentRequest request) {
+        Assignment a = findOrThrow(id);
+        a.setCourse(courseService.findCourseOrThrow(request.getCourseId()));
+        apply(a, request);
+        return toResponse(assignmentRepository.save(a));
+    }
+
+    @Override
+    @Transactional
+    public void deleteAssignment(Long id) {
+        findOrThrow(id);
+        submissionRepository.deleteByAssignmentId(id);
+        assignmentRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional
+    public SubmissionResponse submit(Long assignmentId, Long studentId, SubmissionRequest request) {
+        Assignment assignment = findOrThrow(assignmentId);
+
+        if ("CLOSED".equals(assignment.getStatus()) || "ARCHIVED".equals(assignment.getStatus())) {
+            throw new BadRequestException("This assignment is no longer accepting submissions.");
+        }
+        if (assignment.getDueDate() != null
+                && LocalDateTime.now().isAfter(assignment.getDueDate())) {
+            throw new BadRequestException("The submission deadline has passed.");
+        }
+        if ((request.getSubmissionText() == null || request.getSubmissionText().isBlank())
+                && (request.getFileUrl() == null || request.getFileUrl().isBlank())) {
+            throw new BadRequestException(
+                    "Provide at least a submission text or a file URL.");
+        }
+
+        User student = userRepository.findById(studentId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", studentId));
+
+        // Allow re-submission: update existing row if one already exists.
+        AssignmentSubmission sub = submissionRepository
+                .findByAssignmentIdAndStudentId(assignmentId, studentId)
+                .orElse(new AssignmentSubmission());
+
+        sub.setAssignment(assignment);
+        sub.setStudent(student);
+        sub.setSubmissionText(request.getSubmissionText());
+        sub.setFileUrl(request.getFileUrl());
+        sub.setSubmittedAt(LocalDateTime.now());
+        sub.setStatus("SUBMITTED");
+
+        try {
+            return toSubmissionResponse(submissionRepository.save(sub));
+        } catch (DataIntegrityViolationException e) {
+            throw new BadRequestException("A submission already exists for this assignment.");
+        }
+    }
+
+    @Override
+    public List<SubmissionResponse> getSubmissionsByAssignment(Long assignmentId) {
+        findOrThrow(assignmentId);
+        return submissionRepository.findByAssignmentId(assignmentId).stream()
+                .map(this::toSubmissionResponse)
+                .toList();
+    }
+
+    @Override
+    public List<SubmissionResponse> getSubmissionsByStudent(Long studentId) {
+        return submissionRepository.findByStudentId(studentId).stream()
+                .map(this::toSubmissionResponse)
+                .toList();
+    }
+
+    @Override
+    public SubmissionResponse getMySubmission(Long assignmentId, Long studentId) {
+        return toSubmissionResponse(
+                submissionRepository.findByAssignmentIdAndStudentId(assignmentId, studentId)
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "No submission found for this assignment.")));
+    }
+
+    @Override
+    @Transactional
+    public SubmissionResponse grade(Long submissionId, Long gradedById, GradeSubmissionRequest request) {
+        AssignmentSubmission sub = submissionRepository.findById(submissionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Submission", submissionId));
+
+        if (request.getScore().compareTo(sub.getAssignment().getMaxScore()) > 0) {
+            throw new BadRequestException(
+                    "Score " + request.getScore() + " exceeds the assignment max score "
+                            + sub.getAssignment().getMaxScore() + ".");
+        }
+
+        User grader = userRepository.findById(gradedById)
+                .orElseThrow(() -> new ResourceNotFoundException("User", gradedById));
+
+        sub.setScore(request.getScore());
+        sub.setFeedback(request.getFeedback());
+        sub.setGradedAt(LocalDateTime.now());
+        sub.setGradedBy(grader);
+        sub.setStatus("GRADED");
+        return toSubmissionResponse(submissionRepository.save(sub));
+    }
+
+    private void apply(Assignment a, AssignmentRequest request) {
+        a.setTitle(request.getTitle());
+        a.setDescription(request.getDescription());
+        a.setDueDate(request.getDueDate());
+        if (request.getMaxScore() != null) {
+            a.setMaxScore(request.getMaxScore());
+        }
+        if (request.getStatus() != null) {
+            String normalized = request.getStatus().trim().toUpperCase(Locale.ROOT);
+            if (!ALLOWED_STATUSES.contains(normalized)) {
+                throw new BadRequestException(
+                        "Unsupported status: " + request.getStatus()
+                                + ". Allowed: OPEN, CLOSED, ARCHIVED.");
+            }
+            a.setStatus(normalized);
+        }
+    }
+
+    private Assignment findOrThrow(Long id) {
+        return assignmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Assignment", id));
+    }
+
+    private AssignmentResponse toResponse(Assignment a) {
+        AssignmentResponse resp = new AssignmentResponse();
+        resp.setId(a.getId());
+        resp.setCourseId(a.getCourse().getId());
+        resp.setCourseTitle(a.getCourse().getTitle());
+        resp.setTitle(a.getTitle());
+        resp.setDescription(a.getDescription());
+        resp.setDueDate(a.getDueDate());
+        resp.setMaxScore(a.getMaxScore());
+        resp.setStatus(a.getStatus());
+        resp.setSubmissionCount(submissionRepository.countByAssignmentId(a.getId()));
+        resp.setCreatedAt(a.getCreatedAt());
+        resp.setUpdatedAt(a.getUpdatedAt());
+        return resp;
+    }
+
+    private SubmissionResponse toSubmissionResponse(AssignmentSubmission s) {
+        SubmissionResponse resp = new SubmissionResponse();
+        resp.setId(s.getId());
+        resp.setAssignmentId(s.getAssignment().getId());
+        resp.setAssignmentTitle(s.getAssignment().getTitle());
+        resp.setStudentId(s.getStudent().getId());
+        resp.setStudentName(s.getStudent().getFullName());
+        resp.setSubmissionText(s.getSubmissionText());
+        resp.setFileUrl(s.getFileUrl());
+        resp.setSubmittedAt(s.getSubmittedAt());
+        resp.setScore(s.getScore());
+        resp.setMaxScore(s.getAssignment().getMaxScore());
+        resp.setFeedback(s.getFeedback());
+        resp.setGradedAt(s.getGradedAt());
+        resp.setGradedByName(s.getGradedBy() != null ? s.getGradedBy().getFullName() : null);
+        resp.setStatus(s.getStatus());
+        resp.setCreatedAt(s.getCreatedAt());
+        return resp;
+    }
+}
