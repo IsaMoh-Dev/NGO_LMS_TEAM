@@ -4,15 +4,10 @@ import com.ngodms.common.response.ApiResponse;
 import com.ngodms.user.dto.UserRequest;
 import com.ngodms.user.dto.UserResponse;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 
-/** All Swagger docs for ProfileController. The controller stays clean — it implements this interface. */
-@Tag(name = "My profile",
-        description = "Read and update your own profile. Available to every authenticated role.")
-@SecurityRequirement(name = "bearerAuth")
+/** Swagger documentation for ProfileController. Tag and security scheme are defined in SwaggerConfig. */
 public interface ProfileControllerDocs {
 
     @Operation(summary = "Fetch the caller's own profile")

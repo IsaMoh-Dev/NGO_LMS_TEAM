@@ -9,8 +9,6 @@ import com.ngodms.lms.dto.response.AssignmentResponse;
 import com.ngodms.lms.dto.response.SubmissionResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,15 +16,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
-/**
- * All Swagger/OpenAPI documentation for AssignmentController lives here.
- * The controller stays clean — it simply implements this interface.
- */
-@Tag(name = "Assignments", description = "Assignment lifecycle, student submissions and staff grading.")
-@SecurityRequirement(name = "bearerAuth")
+/** Swagger documentation for AssignmentController. Tag and security scheme are defined in SwaggerConfig. */
 public interface AssignmentControllerDocs {
 
-    @Operation(summary = "List a course's assignments, paged")
+    @Operation(summary = "List a course's assignments — paged")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Paged assignment list")
     ResponseEntity<ApiResponse<PagedResponse<AssignmentResponse>>> getByCourse(
             @PathVariable Long courseId,
@@ -41,25 +34,20 @@ public interface AssignmentControllerDocs {
 
     @Operation(summary = "Create an assignment (staff only)")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "Assignment created")
-    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Validation failed or unknown course")
     ResponseEntity<ApiResponse<AssignmentResponse>> create(@RequestBody AssignmentRequest request);
 
     @Operation(summary = "Update an assignment (staff only)")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Assignment updated")
-    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No assignment with that id")
-    ResponseEntity<ApiResponse<AssignmentResponse>> update(
-            @PathVariable Long id, @RequestBody AssignmentRequest request);
+    ResponseEntity<ApiResponse<AssignmentResponse>> update(@PathVariable Long id, @RequestBody AssignmentRequest request);
 
-    @Operation(summary = "Delete an assignment and all its submissions (staff only)")
+    @Operation(summary = "Delete an assignment and all submissions (staff only)")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Assignment deleted")
     ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id);
 
-    @Operation(summary = "Submit or re-submit an answer",
-            description = "Students always submit as themselves. Blocked after due date or when CLOSED/ARCHIVED.")
+    @Operation(summary = "Submit or re-submit an answer — blocked past due date or when CLOSED/ARCHIVED")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "Submitted")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "No content, past deadline or assignment closed")
-    ResponseEntity<ApiResponse<SubmissionResponse>> submit(
-            @PathVariable Long assignmentId, @RequestBody SubmissionRequest request);
+    ResponseEntity<ApiResponse<SubmissionResponse>> submit(@PathVariable Long assignmentId, @RequestBody SubmissionRequest request);
 
     @Operation(summary = "List all submissions for an assignment (staff only)")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Submission list")
@@ -70,17 +58,12 @@ public interface AssignmentControllerDocs {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No submission yet")
     ResponseEntity<ApiResponse<SubmissionResponse>> getMySubmission(@PathVariable Long assignmentId);
 
-    @Operation(summary = "List one student's submissions across all assignments",
-            description = "Students may only list their own history.")
+    @Operation(summary = "List one student's submissions — students see own only")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Submission list")
-    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Student reading another student's submissions")
     ResponseEntity<ApiResponse<List<SubmissionResponse>>> getByStudent(@PathVariable Long studentId);
 
-    @Operation(summary = "Grade a submission (staff only)",
-            description = "Score must not exceed the assignment's maxScore. Status moves to GRADED.")
+    @Operation(summary = "Grade a submission (staff only) — score must not exceed assignment maxScore")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Graded")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Score exceeds maxScore")
-    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No submission with that id")
-    ResponseEntity<ApiResponse<SubmissionResponse>> grade(
-            @PathVariable Long submissionId, @RequestBody GradeSubmissionRequest request);
+    ResponseEntity<ApiResponse<SubmissionResponse>> grade(@PathVariable Long submissionId, @RequestBody GradeSubmissionRequest request);
 }
