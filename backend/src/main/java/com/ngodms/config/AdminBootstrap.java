@@ -11,27 +11,26 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * Guarantees a first ADMIN account exists without relying on public registration,
- * which only ever creates STUDENT accounts. Without this seeder, a fresh database
- * could never produce its first admin: registration is learner-only and every user
- * management endpoint requires an admin token.
+ * Creates the first ADMIN account on startup if it doesn't exist yet.
  *
- * Credential resolution precedence for each field:
- *   environment variable (ADMIN_EMAIL / ADMIN_PASSWORD / ADMIN_FULL_NAME)
- *   -> "app.admin.*" property -> hardcoded local-development default.
+ * Without this, a fresh database would be locked out — public registration only
+ * creates STUDENT accounts, and user management requires an ADMIN token.
+ *
+ * Credentials are read from environment variables (ADMIN_EMAIL / ADMIN_PASSWORD),
+ * falling back to app.admin.* properties, then to hardcoded dev defaults.
+ * Running again after the account exists does nothing (idempotent).
  */
 @Component
 @RequiredArgsConstructor
 public class AdminBootstrap implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(AdminBootstrap.class);
-    private static final String DEFAULT_ADMIN_EMAIL = "admin@ngo.local";
+    private static final String DEFAULT_ADMIN_EMAIL    = "admin@ngo.local";
     private static final String DEFAULT_ADMIN_PASSWORD = "ChangeMe1!";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    // Fallback values only; environment variables take precedence at runtime.
     @Value("${app.admin.email:" + DEFAULT_ADMIN_EMAIL + "}")
     private String adminEmail;
 
@@ -41,24 +40,18 @@ public class AdminBootstrap implements CommandLineRunner {
     @Value("${app.admin.full-name:System Administrator}")
     private String adminFullName;
 
-    /**
-     * Idempotent: when the admin email already exists, this runner returns without
-     * touching the row — restarts never duplicate the account and never reset an
-     * existing admin's password or role.
-     */
     @Override
     public void run(String... args) {
-        String email = envOrDefault("ADMIN_EMAIL", adminEmail).trim().toLowerCase();
+        String email    = envOrDefault("ADMIN_EMAIL",    adminEmail).trim().toLowerCase();
         String password = envOrDefault("ADMIN_PASSWORD", adminPassword);
         String fullName = envOrDefault("ADMIN_FULL_NAME", adminFullName);
 
-        if (userRepository.existsByEmail(email)) {
-            return;
-        }
+        // Skip if the admin account already exists.
+        if (userRepository.existsByEmail(email)) return;
 
         if (DEFAULT_ADMIN_PASSWORD.equals(password)) {
             log.warn("Admin bootstrap is using the development default password. "
-                    + "Set the ADMIN_PASSWORD environment variable in every real deployment.");
+                    + "Set ADMIN_PASSWORD in production.");
         }
 
         User admin = new User();
@@ -69,10 +62,10 @@ public class AdminBootstrap implements CommandLineRunner {
         admin.setActive(true);
         userRepository.save(admin);
 
-        log.info("Bootstrapped ADMIN account '{}' from configured credentials.", email);
+        log.info("Bootstrapped ADMIN account '{}'.", email);
     }
 
-    /** Environment variable wins; blank values fall through to the configured default. */
+    /** Returns the env var value, or the fallback if the var is absent or blank. */
     private static String envOrDefault(String name, String fallback) {
         String value = System.getenv(name);
         return value == null || value.isBlank() ? fallback : value;

@@ -12,40 +12,34 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 /**
- * Creates and verifies the HS256-signed JSON Web Tokens used for authentication.
+ * Creates and reads HS256-signed JWTs.
  *
- * Token design:
- * - The subject is the user's email; userId and role are also carried as claims so
- *   callers can identify the principal without an extra database round-trip.
- * - Two token kinds exist, distinguished by the "typ" claim: short-lived ACCESS
- *   tokens authenticate API calls, long-lived REFRESH tokens are only exchangeable
- *   at POST /api/auth/refresh. A refresh token can therefore never authorize a call.
+ * Two token types (distinguished by the "typ" claim):
+ *   ACCESS  — short-lived (24 h), used to call API endpoints.
+ *   REFRESH — long-lived (7 days), only accepted at POST /api/auth/refresh.
  *
- * All read helpers are null-safe (or return false) for malformed, unsigned, or
- * expired input; callers never need to catch jjwt parser exceptions.
+ * Every token carries: email (subject), userId, role, and typ.
+ * All read methods return null/false instead of throwing on bad input.
  */
 @Component
 public class JwtUtil {
 
-    // Claim names embedded in every token we issue.
     private static final String CLAIM_USER_ID = "userId";
-    private static final String CLAIM_ROLE = "role";
-    private static final String CLAIM_TYPE = "typ";
-    private static final String TYPE_ACCESS = "access";
-    private static final String TYPE_REFRESH = "refresh";
+    private static final String CLAIM_ROLE    = "role";
+    private static final String CLAIM_TYPE    = "typ";
+    private static final String TYPE_ACCESS   = "access";
+    private static final String TYPE_REFRESH  = "refresh";
 
     @Value("${jwt.secret}")
     private String secret;
 
-    /** Access-token lifetime in milliseconds (jwt.expiration property). */
     @Value("${jwt.expiration}")
     private long expirationMs;
 
-    /** Refresh-token lifetime in milliseconds (jwt.refresh-expiration-ms property). */
     @Value("${jwt.refresh-expiration-ms}")
     private long refreshExpirationMs;
 
-    /** HMAC-SHA signing key; jjwt requires a secret of at least 32 bytes (256 bits). */
+    // HS256 signing key — must be at least 32 bytes; set JWT_SECRET in production.
     private SecretKey signingKey() {
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
@@ -59,9 +53,8 @@ public class JwtUtil {
     }
 
     private String buildToken(User user, String type, long ttlMs) {
-        Date now = new Date();
+        Date now    = new Date();
         Date expiry = new Date(now.getTime() + ttlMs);
-
         return Jwts.builder()
                 .subject(user.getEmail())
                 .claim(CLAIM_USER_ID, user.getId())
@@ -73,46 +66,38 @@ public class JwtUtil {
                 .compact();
     }
 
-    /** Parses and signature-verifies a token; throws on malformed or forged input. */
+    // Parses and verifies the signature; throws on bad input.
     private Claims extractAllClaims(String token) {
-        return Jwts.parser()
-                .verifyWith(signingKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
+        return Jwts.parser().verifyWith(signingKey()).build()
+                .parseSignedClaims(token).getPayload();
     }
 
-    /** Null-safe variant used by every public reader below. */
+    // Null-safe wrapper — returns null instead of throwing.
     private Claims claimsOrNull(String token) {
-        try {
-            return extractAllClaims(token);
-        } catch (Exception e) {
-            return null;
-        }
+        try { return extractAllClaims(token); }
+        catch (Exception e) { return null; }
     }
 
     public String extractEmail(String token) {
-        Claims claims = claimsOrNull(token);
-        return claims == null ? null : claims.getSubject();
+        Claims c = claimsOrNull(token);
+        return c == null ? null : c.getSubject();
     }
 
     public Date extractExpiration(String token) {
-        Claims claims = claimsOrNull(token);
-        return claims == null ? null : claims.getExpiration();
+        Claims c = claimsOrNull(token);
+        return c == null ? null : c.getExpiration();
     }
 
     public Long extractUserId(String token) {
-        Claims claims = claimsOrNull(token);
-        if (claims == null) {
-            return null;
-        }
-        Object value = claims.get(CLAIM_USER_ID);
-        return value instanceof Number number ? number.longValue() : null;
+        Claims c = claimsOrNull(token);
+        if (c == null) return null;
+        Object v = c.get(CLAIM_USER_ID);
+        return v instanceof Number n ? n.longValue() : null;
     }
 
     public String extractRole(String token) {
-        Claims claims = claimsOrNull(token);
-        return claims == null ? null : claims.get(CLAIM_ROLE, String.class);
+        Claims c = claimsOrNull(token);
+        return c == null ? null : c.get(CLAIM_ROLE, String.class);
     }
 
     public boolean isAccessToken(String token) {
@@ -124,13 +109,13 @@ public class JwtUtil {
     }
 
     private String tokenType(String token) {
-        Claims claims = claimsOrNull(token);
-        return claims == null ? null : claims.get(CLAIM_TYPE, String.class);
+        Claims c = claimsOrNull(token);
+        return c == null ? null : c.get(CLAIM_TYPE, String.class);
     }
 
-    /** Valid means correctly signed AND not yet expired; anything else is false. */
+    // Valid = correctly signed AND not yet expired.
     public boolean isTokenValid(String token) {
-        Claims claims = claimsOrNull(token);
-        return claims != null && claims.getExpiration().after(new Date());
+        Claims c = claimsOrNull(token);
+        return c != null && c.getExpiration().after(new Date());
     }
 }

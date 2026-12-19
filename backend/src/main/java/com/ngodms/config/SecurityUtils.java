@@ -4,66 +4,43 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 /**
- * Static helpers for asking about the CURRENT request's authenticated principal
- * and its role. Controllers and services use these instead of touching
- * SecurityContextHolder directly.
- *
- * Thread-safety note: the security context is thread-local, so these helpers are
- * meaningful only while executing on the request thread (filters, controllers,
- * services called from them) — never from background jobs.
+ * Static shortcuts for reading the current caller's identity and role.
+ * Valid only on the request thread — not safe to call from background tasks.
  */
 public final class SecurityUtils {
 
-    /**
-     * Roles treated as staff for content-authority decisions. Includes the legacy
-     * MANAGER name as defense-in-depth: authorities are canonicalized by
-     * UserDetailsServiceImpl, but any authority still minted from a raw legacy role
-     * must classify as staff rather than as a learner.
-     */
+    // Roles that count as staff for permission decisions.
     private static final String[] STAFF_ROLES = {"ADMIN", "MANAGER", "INSTRUCTOR"};
 
-    private SecurityUtils() {
-    }
+    private SecurityUtils() {}
 
-    /** Email acting as the principal's username; null when not authenticated. */
+    /** Returns the caller's email, or null if not authenticated. */
     public static String currentEmail() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated()) {
-            return null;
-        }
-        return auth.getName();
+        return (auth == null || !auth.isAuthenticated()) ? null : auth.getName();
     }
 
-    /**
-     * True when the caller holds ANY of the given roles. Compares against the
-     * "ROLE_<name>" authority shape produced by UserDetailsServiceImpl — the same
-     * shape required by hasRole()/hasAnyRole() in @PreAuthorize checks.
-     */
+    /** Returns true if the caller holds any of the given roles. */
     public static boolean hasAnyRole(String... roles) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated()) {
-            return false;
-        }
+        if (auth == null || !auth.isAuthenticated()) return false;
         for (String role : roles) {
             String expected = "ROLE_" + role;
-            boolean has = auth.getAuthorities().stream()
-                    .anyMatch(a -> expected.equals(a.getAuthority()));
-            if (has) {
+            if (auth.getAuthorities().stream().anyMatch(a -> expected.equals(a.getAuthority()))) {
                 return true;
             }
         }
         return false;
     }
 
-    /** True for ADMIN, MANAGER, TEACHER and INSTRUCTOR accounts. */
+    /** True for ADMIN and INSTRUCTOR accounts. */
     public static boolean isStaff() {
         return hasAnyRole(STAFF_ROLES);
     }
 
     /**
-     * True for STUDENT and any other non-staff account. Defined as "not staff" on
-     * purpose so unknown or future roles fail closed: they get learner-level access
-     * and have request payloads bound to their own user id.
+     * True for STUDENT and any unknown role.
+     * Defined as "not staff" so unrecognised roles default to learner access.
      */
     public static boolean isStudent() {
         return !isStaff();

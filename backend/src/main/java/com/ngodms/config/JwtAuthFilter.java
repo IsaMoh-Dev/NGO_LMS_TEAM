@@ -15,63 +15,54 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * Converts the "Authorization: Bearer <jwt>" header into a Spring Security
- * authentication for the current request.
+ * Reads the "Authorization: Bearer <token>" header on every request and
+ * authenticates the caller in the Spring Security context.
  *
- * Design note: invalid or missing tokens are NOT rejected here. The filter simply
- * continues the chain unauthenticated, so the route rules in SecurityConfig decide
- * the outcome — public endpoints still work, protected ones yield the standard 401.
+ * Invalid or missing tokens are not rejected here — the filter simply passes
+ * the request through unauthenticated, and SecurityConfig decides the outcome.
  */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private static final String AUTHORIZATION_HEADER = "Authorization";
-    private static final String BEARER_PREFIX = "Bearer ";
+    private static final String BEARER_PREFIX        = "Bearer ";
 
     private final JwtUtil jwtUtil;
     private final JwtRevocationService revocationService;
     private final UserDetailsServiceImpl userDetailsService;
 
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain
-    ) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain filterChain)
+            throws ServletException, IOException {
 
-        final String authHeader = request.getHeader(AUTHORIZATION_HEADER);
+        String authHeader = request.getHeader(AUTHORIZATION_HEADER);
 
+        // Skip if no Bearer header present.
         if (authHeader == null || !authHeader.startsWith(BEARER_PREFIX)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        final String token = authHeader.substring(BEARER_PREFIX.length());
+        String token = authHeader.substring(BEARER_PREFIX.length());
 
-        // Only signed, unexpired, non-revoked ACCESS tokens authenticate a request.
+        // Reject expired, malformed, wrong-type or revoked tokens.
         if (!jwtUtil.isTokenValid(token) || !jwtUtil.isAccessToken(token)
                 || revocationService.isRevoked(token)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        final String email = jwtUtil.extractEmail(token);
+        String email = jwtUtil.extractEmail(token);
 
-        // Setting authentication only when absent avoids overwriting any existing one.
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            // Authorities are reloaded from the database rather than trusted from the
-            // token's role claim, so role changes and account deactivation take effect
-            // on the very next request (at the cost of one user lookup per request).
+            // Reload user from DB so role changes and account deactivation take effect immediately.
             UserDetails userDetails = userDetailsService.loadUserByUsername(email);
 
             UsernamePasswordAuthenticationToken authToken =
-                    new UsernamePasswordAuthenticationToken(
-                            userDetails,
-                            null,
-                            userDetails.getAuthorities()
-                    );
-
+                    new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
             authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(authToken);
         }

@@ -20,15 +20,12 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
- * Central security wiring for the JWT-secured REST API.
- *
- * This class decides only WHICH routes are public; fine-grained role rules
- * (ADMIN / INSTRUCTOR / STUDENT) live in @PreAuthorize annotations on the
- * controllers, activated by {@link EnableMethodSecurity} below.
+ * Defines which routes are public and which require a JWT token.
+ * Fine-grained role rules (ADMIN / INSTRUCTOR / STUDENT) live in
+ * @PreAuthorize on each controller, enabled by @EnableMethodSecurity.
  */
 @Configuration
 @EnableWebSecurity
-// Enables controller-level @PreAuthorize checks such as hasRole('ADMIN').
 @EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
@@ -39,46 +36,31 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                // Stateless bearer-token API: no session cookies exist, so CSRF
-                // protection is not applicable.
-                .csrf(AbstractHttpConfigurer::disable)
-                // Uses the CorsConfigurationSource bean from WebConfig so browser
-                // preflight requests pass the security chain.
-                .cors(Customizer.withDefaults())
+                .csrf(AbstractHttpConfigurer::disable)   // no session cookies → CSRF not needed
+                .cors(Customizer.withDefaults())          // uses CorsConfigurationSource from WebConfig
                 .authorizeHttpRequests(auth -> auth
-                        // CORS preflight must always be reachable without a token.
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // OpenAPI/Swagger documentation endpoints.
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()           // CORS preflight
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        // Certificate verification uses unguessable serial numbers.
                         .requestMatchers(HttpMethod.GET, "/api/lms/certificates/verify/**").permitAll()
-                        // Only these auth endpoints are public; notably change-password
-                        // (PUT /api/auth/password) requires an access token.
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register",
-                                "/api/auth/refresh", "/api/auth/forgot-password",
-                                "/api/auth/reset-password").permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/auth/login", "/api/auth/register", "/api/auth/refresh",
+                                "/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
                         .anyRequest().authenticated()
                 )
-                // Every request must re-authenticate from its JWT; no server-side
-                // session state is kept.
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                )
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
-                // Runs the JWT filter ahead of the standard auth filter so requests
-                // arrive at the authorize rules already authenticated (or not).
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
-    /** BCrypt hashing for stored password hashes and login verification. */
+    /** BCrypt password hashing used when creating accounts and verifying logins. */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    /** Resolves users by email and checks passwords; backs the AuthenticationManager. */
+    /** Looks up users by email and checks passwords. Backs the AuthenticationManager. */
     @Bean
     public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
@@ -86,7 +68,7 @@ public class SecurityConfig {
         return provider;
     }
 
-    /** Exposed for AuthService.login() to verify credentials and issue a token. */
+    /** Used by AuthService to verify credentials during login. */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config)
             throws Exception {
