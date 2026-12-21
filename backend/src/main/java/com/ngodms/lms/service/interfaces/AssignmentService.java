@@ -7,6 +7,7 @@ import com.ngodms.lms.dto.response.AssignmentResponse;
 import com.ngodms.lms.dto.response.SubmissionResponse;
 import org.springframework.data.domain.Pageable;
 import com.ngodms.common.response.PagedResponse;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -28,8 +29,14 @@ public interface AssignmentService {
 
     // ── Submissions ───────────────────────────────────────────
 
-    /** Submit or re-submit for the authenticated student. */
+    /** Submit or re-submit for the authenticated student (text or URL). */
     SubmissionResponse submit(Long assignmentId, Long studentId, SubmissionRequest request);
+
+    /**
+     * Upload a file as a submission. Stores the file on disk and sets fileUrl
+     * to the download endpoint, then delegates to the same upsert logic as submit().
+     */
+    SubmissionResponse submitFile(Long assignmentId, Long studentId, MultipartFile file);
 
     List<SubmissionResponse> getSubmissionsByAssignment(Long assignmentId);
 

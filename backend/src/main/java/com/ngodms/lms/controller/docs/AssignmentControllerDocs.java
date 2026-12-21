@@ -9,10 +9,12 @@ import com.ngodms.lms.dto.response.AssignmentResponse;
 import com.ngodms.lms.dto.response.SubmissionResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -69,4 +71,16 @@ public interface AssignmentControllerDocs {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Graded")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Score exceeds maxScore")
     ResponseEntity<ApiResponse<SubmissionResponse>> grade(@PathVariable Long submissionId, @RequestBody GradeSubmissionRequest request);
+
+    @Operation(summary = "Upload a file as a submission (multipart/form-data)")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "File submitted")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Past deadline, assignment closed or bad file type")
+    ResponseEntity<ApiResponse<SubmissionResponse>> submitFile(
+            @PathVariable Long assignmentId,
+            @RequestParam("file") MultipartFile file);
+
+    @Operation(summary = "Download a submission file by its stored name")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "File bytes")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "File not found")
+    ResponseEntity<Resource> downloadSubmissionFile(@PathVariable String storedName);
 }

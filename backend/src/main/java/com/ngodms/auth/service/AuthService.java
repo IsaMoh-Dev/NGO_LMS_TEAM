@@ -5,8 +5,10 @@ import com.ngodms.auth.dto.ForgotPasswordRequest;
 import com.ngodms.auth.dto.AuthResponse;
 import com.ngodms.auth.dto.ChangePasswordRequest;
 import com.ngodms.auth.dto.LoginRequest;
+import com.ngodms.auth.dto.LogoutRequest;
 import com.ngodms.auth.dto.RegisterRequest;
 import com.ngodms.common.exception.BadRequestException;
+import com.ngodms.common.service.EmailService;
 import com.ngodms.config.JwtRevocationService;
 import com.ngodms.config.JwtUtil;
 import com.ngodms.user.dto.UserResponse;
@@ -28,12 +30,11 @@ import java.util.Locale;
  * Handles login, registration, password reset, and token refresh.
  *
  * Key design decisions:
- *   1. Login uses ONE generic error message for all failures (wrong password,
- *      unknown email, deactivated account) → prevents attackers from learning
- *      which emails are registered (account enumeration protection).
- *   2. Registration always creates STUDENT accounts — only admins can create ADMIN/INSTRUCTOR.
+ *   1. Login uses ONE generic error for all failures — prevents email enumeration.
+ *   2. Registration always creates STUDENT accounts — privileged roles only via admin.
  *   3. Password change revokes the old access token so it can't be replayed.
- *   4. Reset codes are stored in the DB (not in memory) so server restarts don't lose them.
+ *   4. Reset codes are stored in the DB (survive restarts) and emailed to the user.
+ *   5. Logout revokes both the access token and the refresh token.
  */
 @Service
 @RequiredArgsConstructor
@@ -43,7 +44,8 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final JwtRevocationService revocationService;
-    private final com.ngodms.user.repository.PasswordResetTokenRepository resetTokenRepository;
+    private final PasswordResetTokenRepository resetTokenRepository;
+    private final EmailService emailService;
 
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
@@ -91,6 +93,16 @@ public class AuthService {
             throw new BadRequestException("An account with this email already exists.");
         }
         return buildAuthResponse(user, "Account created successfully.");
+    }
+
+    /**
+     * Revokes both the access token and the refresh token so neither can be used
+     * again. The JwtRevocationService blacklists them until their natural expiry.
+     * After that the tokens are pruned automatically.
+     */
+    public void logout(LogoutRequest request) {
+        revocationService.revoke(request.getToken());
+        revocationService.revoke(request.getRefreshToken());
     }
 
     /**
@@ -143,8 +155,7 @@ public class AuthService {
      * the account are discarded first. Unknown emails are silently ignored so
      * registered emails cannot be enumerated.
      *
-     * TODO: deliver the code by email/SMS. The code is currently only logged
-     * server-side — it is NOT returned in the API response.
+     * The code is emailed to the user — it is never returned in the API response.
      */
     @Transactional
     public void forgotPassword(ForgotPasswordRequest request) {
@@ -165,10 +176,14 @@ public class AuthService {
         token.setExpiresAt(LocalDateTime.now().plusMinutes(15));
         resetTokenRepository.save(token);
 
-        // TODO: send code via email/SMS instead of logging.
-        // This log line is ONLY for development — remove before production.
-        org.slf4j.LoggerFactory.getLogger(AuthService.class)
-                .info("[DEV ONLY] Password reset code for {}: {}", email, code);
+        // Send the code by email. EmailService swallows SMTP failures so this
+        // method does not roll back if the mail server is temporarily down.
+        emailService.sendPlainText(
+                email,
+                "Your NGO LMS password reset code",
+                "Your password reset code is: " + code + "\n\n"
+                        + "It expires in 15 minutes. If you did not request this, ignore this email."
+        );
     }
 
     /**

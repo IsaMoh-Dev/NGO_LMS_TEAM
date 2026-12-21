@@ -9,13 +9,18 @@ import com.ngodms.lms.dto.request.AssignmentRequest;
 import com.ngodms.lms.dto.request.GradeSubmissionRequest;
 import com.ngodms.lms.dto.request.SubmissionRequest;
 import com.ngodms.lms.dto.response.AssignmentResponse;
+import com.ngodms.lms.dto.response.MaterialFileResponse;
 import com.ngodms.lms.dto.response.SubmissionResponse;
+import com.ngodms.lms.service.MaterialStorageService;
 import com.ngodms.lms.service.interfaces.AssignmentService;
 import com.ngodms.user.model.User;
 import com.ngodms.user.service.CurrentUserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,6 +33,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Set;
@@ -52,6 +58,8 @@ public class AssignmentController implements AssignmentControllerDocs {
 
     private final AssignmentService assignmentService;
     private final CurrentUserService currentUserService;
+    // Reused from the materials module — same disk storage, different context.
+    private final MaterialStorageService storageService;
 
     // Assignment CRUD is staff-only: students read, staff author.
 
@@ -150,5 +158,32 @@ public class AssignmentController implements AssignmentControllerDocs {
         User grader = currentUserService.requireCurrentUser();
         return ResponseEntity.ok(ApiResponse.success("Submission graded",
                 assignmentService.grade(submissionId, grader.getId(), request)));
+    }
+
+    // ── File upload/download for submissions ─────────────────
+
+    // Student uploads a file as their submission.
+    // consumes= multipart/form-data like the material upload endpoint.
+    @PostMapping(value = "/{assignmentId}/submit-file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<SubmissionResponse>> submitFile(
+            @PathVariable Long assignmentId,
+            @RequestParam("file") MultipartFile file) {
+        User student = currentUserService.requireCurrentUser();
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("File submitted",
+                        assignmentService.submitFile(assignmentId, student.getId(), file)));
+    }
+
+    // Download a submission file. The storedName is a UUID on disk — not guessable.
+    // Staff can download any file; students can only download their own submission.
+    @GetMapping("/submissions/files/{storedName}")
+    public ResponseEntity<Resource> downloadSubmissionFile(
+            @PathVariable String storedName) {
+        Resource resource = storageService.load(storedName);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + storedName + "\"")
+                .body(resource);
     }
 }

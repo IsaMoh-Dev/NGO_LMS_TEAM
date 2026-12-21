@@ -4,6 +4,7 @@ import com.ngodms.auth.dto.AuthResponse;
 import com.ngodms.auth.dto.ChangePasswordRequest;
 import com.ngodms.auth.dto.ForgotPasswordRequest;
 import com.ngodms.auth.dto.LoginRequest;
+import com.ngodms.auth.dto.LogoutRequest;
 import com.ngodms.auth.dto.RefreshTokenRequest;
 import com.ngodms.auth.dto.RegisterRequest;
 import com.ngodms.auth.dto.ResetPasswordRequest;
@@ -37,10 +38,14 @@ public interface AuthControllerDocs {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Refresh token invalid or expired")
     ResponseEntity<ApiResponse<AuthResponse>> refresh(@RequestBody RefreshTokenRequest request);
 
+    @Operation(summary = "Logout — revoke both access and refresh tokens immediately")
+    @SecurityRequirement(name = "bearerAuth")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Logged out")
+    ResponseEntity<ApiResponse<Void>> logout(@RequestBody LogoutRequest request);
+
     @Operation(summary = "Request a password-reset code",
             description = "Issues a 6-digit code valid 15 minutes. Unknown emails receive the "
-                    + "same response — no account enumeration. Code is delivered server-side only "
-                    + "(TODO: replace with email/SMS).")
+                    + "same response — no account enumeration. Code is emailed to the user.")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Code issued")
     ResponseEntity<ApiResponse<Void>> forgotPassword(@RequestBody ForgotPasswordRequest request);
 

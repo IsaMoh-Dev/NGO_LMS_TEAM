@@ -5,6 +5,7 @@ import com.ngodms.auth.dto.AuthResponse;
 import com.ngodms.auth.dto.ChangePasswordRequest;
 import com.ngodms.auth.dto.ForgotPasswordRequest;
 import com.ngodms.auth.dto.LoginRequest;
+import com.ngodms.auth.dto.LogoutRequest;
 import com.ngodms.auth.dto.RefreshTokenRequest;
 import com.ngodms.auth.dto.RegisterRequest;
 import com.ngodms.auth.dto.ResetPasswordRequest;
@@ -60,6 +61,14 @@ public class AuthController implements AuthControllerDocs {
     public ResponseEntity<ApiResponse<AuthResponse>> refresh(
             @Valid @RequestBody RefreshTokenRequest request) {
         return ResponseEntity.ok(ApiResponse.success(authService.refresh(request.getRefreshToken())));
+    }
+
+    // Revoke both tokens immediately so they cannot be replayed after logout.
+    // The client should also delete the tokens from local storage.
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<Void>> logout(@Valid @RequestBody LogoutRequest request) {
+        authService.logout(request);
+        return ResponseEntity.ok(ApiResponse.success("Logged out successfully.", null));
     }
 
     // Password reset step 1: request a reset code. The code itself is only

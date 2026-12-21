@@ -96,4 +96,24 @@ public class MaterialStorageService {
     private Path rootDir() {
         return Paths.get(root).toAbsolutePath().normalize();
     }
+
+    /**
+     * Deletes a stored file from disk. Called when a material or submission is deleted
+     * so files do not accumulate indefinitely. Silently ignores missing files — the
+     * DB row is the source of truth; a missing file is not an error.
+     */
+    public void delete(String storedName) {
+        if (storedName == null || storedName.isBlank()) return;
+        try {
+            Path target = rootDir().resolve(storedName).normalize();
+            if (target.startsWith(rootDir())) {
+                Files.deleteIfExists(target);
+            }
+        } catch (IOException e) {
+            // Log but do not propagate — a missing or unreadable file should not
+            // prevent the DB row from being deleted.
+            org.slf4j.LoggerFactory.getLogger(MaterialStorageService.class)
+                    .warn("Could not delete stored file '{}': {}", storedName, e.getMessage());
+        }
+    }
 }

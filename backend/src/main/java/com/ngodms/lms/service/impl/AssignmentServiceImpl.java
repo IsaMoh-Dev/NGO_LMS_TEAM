@@ -14,6 +14,7 @@ import com.ngodms.lms.repository.AssignmentRepository;
 import com.ngodms.lms.repository.AssignmentSubmissionRepository;
 import com.ngodms.lms.repository.DiscussionPostRepository;
 import com.ngodms.lms.repository.DiscussionThreadRepository;
+import com.ngodms.lms.service.MaterialStorageService;
 import com.ngodms.lms.service.interfaces.AssignmentService;
 import com.ngodms.lms.service.interfaces.CourseService;
 import com.ngodms.user.model.User;
@@ -24,6 +25,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -55,6 +57,7 @@ public class AssignmentServiceImpl implements AssignmentService {
     private final AssignmentSubmissionRepository submissionRepository;
     private final DiscussionPostRepository discussionPostRepository;
     private final DiscussionThreadRepository discussionThreadRepository;
+    private final MaterialStorageService storageService;
     private final CourseService courseService;
     private final UserRepository userRepository;
 
@@ -151,8 +154,22 @@ public class AssignmentServiceImpl implements AssignmentService {
     }
 
     @Override
+    @Transactional
+    public SubmissionResponse submitFile(Long assignmentId, Long studentId, MultipartFile file) {
+        // Store the file first so we have a URL to point at.
+        // MaterialStorageService validates extension + blocks path traversal.
+        String storedName = storageService.store(file);
+
+        // Build a SubmissionRequest whose fileUrl points at our download endpoint.
+        SubmissionRequest req = new SubmissionRequest();
+        req.setFileUrl("/api/lms/assignments/submissions/files/" + storedName);
+
+        // Delegate to the same upsert rules as the text/URL submit path.
+        return submit(assignmentId, studentId, req);
+    }
+
+    @Override
     public List<SubmissionResponse> getSubmissionsByAssignment(Long assignmentId) {
-        findOrThrow(assignmentId);
         return submissionRepository.findByAssignmentId(assignmentId).stream()
                 .map(this::toSubmissionResponse)
                 .toList();
