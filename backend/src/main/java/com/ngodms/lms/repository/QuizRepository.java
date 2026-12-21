@@ -10,7 +10,13 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-/** Quiz data access: course- and type-scoped listings plus paged variants. */
+/**
+ * QUIZ repository.
+ *
+ * Study note: long countByCourseId exists only for the DASHBOARD count —
+ * counting rows in SQL is far faster than loading quizzes into Java
+ * and calling .size() on the list.
+ */
 @Repository
 public interface QuizRepository extends JpaRepository<Quiz, Long> {
     List<Quiz> findByCourseId(Long courseId);

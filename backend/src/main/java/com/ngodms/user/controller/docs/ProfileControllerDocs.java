@@ -7,7 +7,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 
-/** Swagger documentation for ProfileController. Tag and security scheme are defined in SwaggerConfig. */
+/** Swagger docs for ProfileController. STUDY NOTE: interface holds ONLY the
+ *  @Operation/@ApiResponse annotations; ProfileController implements it and
+ *  springdoc reads them from the inherited methods, keeping business code
+ *  clean. Tag + security scheme live in SwaggerConfig. */
 public interface ProfileControllerDocs {
 
     @Operation(summary = "Fetch the caller's own profile")

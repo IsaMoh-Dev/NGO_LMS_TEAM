@@ -10,8 +10,14 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * Persisted answer data access. Bulk deletes are keyed by quiz or user because the
- * owning attempt rows are deleted first in both cascade orders.
+ * QUIZ ATTEMPT ANSWER repository (each row = the option the student picked
+ * for one question).
+ *
+ * Study note: because QuizAttemptAnswer itself has no direct column link to
+ * quiz or user, these deletes reach through relationships (answer ->
+ * attempt -> quiz/user) with JPQL joins — derived method names cannot do that.
+ * Answers are always deleted BEFORE their attempts (children before parents),
+ * or the FK constraints would reject the cascade.
  */
 @Repository
 public interface QuizAttemptAnswerRepository extends JpaRepository<QuizAttemptAnswer, Long> {

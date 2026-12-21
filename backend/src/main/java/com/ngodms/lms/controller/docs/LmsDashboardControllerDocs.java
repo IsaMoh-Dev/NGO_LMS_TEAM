@@ -5,7 +5,10 @@ import com.ngodms.lms.dto.response.DashboardResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
 
-/** Swagger documentation for LmsDashboardController. Tag and security scheme are defined in SwaggerConfig. */
+/** Swagger docs for LmsDashboardController. STUDY NOTE: interface holds ONLY the
+ *  @Operation/@ApiResponse annotations; the controller implements it and
+ *  springdoc reads them from the inherited methods, keeping business code
+ *  clean. Tag + security scheme live in SwaggerConfig. */
 public interface LmsDashboardControllerDocs {
 
     @Operation(summary = "Fetch staff dashboard — course/student counts, rates and recent activity")

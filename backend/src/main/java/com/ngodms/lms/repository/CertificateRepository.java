@@ -8,7 +8,13 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
-/** Certificate data access; the serial-number finder backs the public verification endpoint. */
+/**
+ * CERTIFICATE repository.
+ *
+ * Study note: existsByCourseIdAndUserId enforces "one certificate per
+ * student per course" together with the DB unique constraint — the service
+ * checks first (friendly error), the database guarantees it (race-safe).
+ */
 @Repository
 public interface CertificateRepository extends JpaRepository<Certificate, Long> {
 

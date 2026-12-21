@@ -9,7 +9,14 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-/** Password-reset token data access. */
+/**
+ * PASSWORD-RESET token repository (temporary codes, not JWTs).
+ *
+ * Study note: findByCodeAndUsedFalse only returns codes that have NOT been
+ * used yet — a reset code works exactly once. deleteByUserId wipes a user's
+ * old codes before a new one is issued, so only the newest code is valid.
+ * TokenCleanupService purges stale rows nightly.
+ */
 @Repository
 public interface PasswordResetTokenRepository extends JpaRepository<PasswordResetToken, Long> {
 

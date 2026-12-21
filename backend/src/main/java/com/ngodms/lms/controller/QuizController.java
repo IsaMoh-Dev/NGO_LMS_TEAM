@@ -33,14 +33,21 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Quiz lifecycle and learner attempts.
- * Swagger/OpenAPI docs live in QuizControllerDocs.
+ * QUIZ controller — quizzes plus the student attempt flow.
+ *
+ * Study note: the trickiest security idea lives here — the ANSWER KEY leak.
+ * Quiz responses contain which options are correct; students must NOT see that.
+ * So getQuizById passes SecurityUtils.isStaff() and the service strips the
+ * isCorrect flags for students. Attempts are also ownership-checked so a
+ * student can never submit or read another student's attempt.
+ * Swagger docs live in QuizControllerDocs.
  */
 @RestController
 @RequestMapping("/api/lms/quizzes")
 @RequiredArgsConstructor
 public class QuizController implements QuizControllerDocs {
 
+    // Whitelisted sort columns for paged quiz listing.
     private static final Set<String> SORTABLE_PROPERTIES =
             Set.of("id", "title", "type", "createdAt", "updatedAt");
     private final QuizService quizService;
@@ -61,6 +68,8 @@ public class QuizController implements QuizControllerDocs {
         return ResponseEntity.ok(ApiResponse.success(quizService.getQuizzesByCourse(courseId)));
     }
 
+    // isStaff=true keeps correct-answer flags in the response;
+    // isStaff=false makes the service hide them from students.
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<QuizResponse>> getById(@PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success(
@@ -90,6 +99,9 @@ public class QuizController implements QuizControllerDocs {
         return ResponseEntity.ok(ApiResponse.success("Quiz deleted", null));
     }
 
+    // ── Attempt flow: start -> answer -> submit (graded) ─────
+
+    // Student identity comes from the JWT, never from the request body.
     @PostMapping("/attempts/start")
     public ResponseEntity<ApiResponse<QuizAttemptResponse>> startAttempt(
             @Valid @RequestBody QuizAttemptRequest request) {
@@ -100,6 +112,7 @@ public class QuizController implements QuizControllerDocs {
                 .body(ApiResponse.success("Attempt started", quizService.startAttempt(request)));
     }
 
+    // Ownership check before submit: students may only submit their OWN attempt.
     @PostMapping("/attempts/submit")
     public ResponseEntity<ApiResponse<QuizAttemptResponse>> submitAttempt(
             @Valid @RequestBody QuizSubmitRequest request) {
@@ -113,12 +126,16 @@ public class QuizController implements QuizControllerDocs {
         return ResponseEntity.ok(ApiResponse.success("Quiz submitted", quizService.submitAttempt(request)));
     }
 
+    // ── Attempt reads: students see only their own rows ──────
+
+    // All attempts across all quizzes — staff analytics only.
     @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     @GetMapping("/attempts")
     public ResponseEntity<ApiResponse<List<QuizAttemptResponse>>> getAllAttempts() {
         return ResponseEntity.ok(ApiResponse.success(quizService.getAllAttempts()));
     }
 
+    // One attempt by id — hidden from students unless it is theirs.
     @GetMapping("/attempts/{attemptId}")
     public ResponseEntity<ApiResponse<QuizAttemptResponse>> getAttemptById(@PathVariable Long attemptId) {
         QuizAttemptResponse attempt = quizService.getAttemptById(attemptId);
@@ -131,6 +148,7 @@ public class QuizController implements QuizControllerDocs {
         return ResponseEntity.ok(ApiResponse.success(attempt));
     }
 
+    // A user's attempt history — same ownership rule as above.
     @GetMapping("/attempts/user/{userId}")
     public ResponseEntity<ApiResponse<List<QuizAttemptResponse>>> getAttemptsByUser(
             @PathVariable Long userId) {
@@ -143,6 +161,7 @@ public class QuizController implements QuizControllerDocs {
         return ResponseEntity.ok(ApiResponse.success(quizService.getAttemptsByUser(userId)));
     }
 
+    // Everyone's attempts for ONE quiz — grading overview for staff.
     @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     @GetMapping("/{quizId}/attempts")
     public ResponseEntity<ApiResponse<List<QuizAttemptResponse>>> getAttemptsByQuiz(

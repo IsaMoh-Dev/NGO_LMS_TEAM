@@ -16,8 +16,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Self-service profile endpoints — readable and writable by any authenticated role.
- * Swagger/OpenAPI docs live in ProfileControllerDocs.
+ * SELF-SERVICE profile — "my account" for every logged-in role.
+ *
+ * Study note: there is no {id} in these URLs on purpose — the caller's
+ * email comes from their JWT (SecurityUtils.currentEmail()), so a user
+ * can only ever read/update THEIR OWN row. Compare with UserController,
+ * where ADMINs manage anyone by id.
+ * Swagger docs live in ProfileControllerDocs.
  */
 @RestController
 @RequestMapping("/api/users/me")

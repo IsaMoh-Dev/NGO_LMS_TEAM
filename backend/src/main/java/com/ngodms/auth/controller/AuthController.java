@@ -24,10 +24,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Public authentication endpoints. Login and registration are open to anyone;
- * token refresh is open by design (it already requires a valid refresh token);
- * change-password requires an access token.
- * Swagger/OpenAPI docs live in AuthControllerDocs.
+ * AUTH controller — the login gate of the whole API.
+ *
+ * Study note: these endpoints are PUBLIC (whitelisted in SecurityConfig)
+ * because you must be able to login before you have a token.
+ * Token lifetime flow: /login -> access token (short) + refresh token
+ * (long). When the access token expires, /refresh swaps the refresh token
+ * for a new pair — the user never logs in again unless they logout.
+ * Swagger docs live in AuthControllerDocs.
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -36,11 +40,14 @@ public class AuthController implements AuthControllerDocs {
 
     private final AuthService authService;
 
+    // Verify email+password; returns tokens and the account's role.
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(ApiResponse.success(authService.login(request)));
     }
 
+    // Self sign-up — always creates a STUDENT account (role is forced
+    // in the service; privileged roles are created only by ADMIN).
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<AuthResponse>> register(
             @Valid @RequestBody RegisterRequest request) {
@@ -48,12 +55,16 @@ public class AuthController implements AuthControllerDocs {
                 .body(ApiResponse.success(authService.register(request)));
     }
 
+    // Exchange a still-valid refresh token for a fresh access token.
     @PostMapping("/refresh")
     public ResponseEntity<ApiResponse<AuthResponse>> refresh(
             @Valid @RequestBody RefreshTokenRequest request) {
         return ResponseEntity.ok(ApiResponse.success(authService.refresh(request.getRefreshToken())));
     }
 
+    // Password reset step 1: request a reset code. The code itself is only
+    // emailed/stored — it is NEVER returned in this HTTP response, so an
+    // attacker cannot harvest codes for random emails.
     @PostMapping("/forgot-password")
     public ResponseEntity<ApiResponse<Void>> forgotPassword(
             @Valid @RequestBody ForgotPasswordRequest request) {
@@ -63,6 +74,7 @@ public class AuthController implements AuthControllerDocs {
                 "If that email is registered, a reset code has been sent.", null));
     }
 
+    // Password reset step 2: submit the emailed code + new password.
     @PostMapping("/reset-password")
     public ResponseEntity<ApiResponse<Void>> resetPassword(
             @Valid @RequestBody ResetPasswordRequest request) {
@@ -70,6 +82,8 @@ public class AuthController implements AuthControllerDocs {
         return ResponseEntity.ok(ApiResponse.success("Password has been reset. Please log in.", null));
     }
 
+    // Change password while logged in: needs old password to prove
+    // identity, then revokes the old tokens so they die immediately.
     @PutMapping("/password")
     public ResponseEntity<ApiResponse<Void>> changePassword(
             @Valid @RequestBody ChangePasswordRequest request,

@@ -16,7 +16,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
-/** Swagger documentation for AssignmentController. Tag and security scheme are defined in SwaggerConfig. */
+/** Swagger docs for AssignmentController. STUDY NOTE: interface holds ONLY the
+ *  @Operation/@ApiResponse annotations; the controller implements it and
+ *  springdoc reads them from the inherited methods, keeping business code
+ *  clean. Tag + security scheme live in SwaggerConfig. */
 public interface AssignmentControllerDocs {
 
     @Operation(summary = "List a course's assignments — paged")

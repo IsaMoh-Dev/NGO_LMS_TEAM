@@ -10,6 +10,10 @@ import com.ngodms.common.response.PagedResponse;
 
 import java.util.List;
 
+/**
+ * ASSIGNMENT service contract — authoring plus the student submission
+ * and staff grading flows.
+ */
 public interface AssignmentService {
 
     PagedResponse<AssignmentResponse> getAssignmentsByCourse(Long courseId, Pageable pageable);

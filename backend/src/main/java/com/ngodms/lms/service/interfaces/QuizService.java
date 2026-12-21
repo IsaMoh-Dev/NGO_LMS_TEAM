@@ -10,6 +10,11 @@ import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
+/**
+ * QUIZ service contract — authoring (CRUD), attempts (start/submit), and
+ * graded-result reads. The Impl contains the exam rules: enrollment needed,
+ * time limit enforcement, single-active-attempt, auto-grading.
+ */
 public interface QuizService {
 
     PagedResponse<QuizResponse> getAllQuizzes(String type, Pageable pageable);

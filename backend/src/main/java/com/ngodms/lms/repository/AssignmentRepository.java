@@ -9,7 +9,13 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-/** Assignment data access. */
+/**
+ * ASSIGNMENT repository.
+ *
+ * Study note: a course delete removes its assignments, but BEFORE that the
+ * service deletes their submissions (deleteByCourseId below in the
+ * submission repo) — otherwise orphan submissions break foreign keys.
+ */
 @Repository
 public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
 

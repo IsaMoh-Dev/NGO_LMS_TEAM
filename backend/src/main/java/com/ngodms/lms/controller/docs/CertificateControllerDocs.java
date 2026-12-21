@@ -10,7 +10,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 
-/** Swagger documentation for CertificateController. Tag and security scheme are defined in SwaggerConfig. */
+/** Swagger docs for CertificateController. STUDY NOTE: interface holds ONLY the
+ *  @Operation/@ApiResponse annotations; the controller implements it and
+ *  springdoc reads them from the inherited methods, keeping business code
+ *  clean. Tag + security scheme live in SwaggerConfig. */
 public interface CertificateControllerDocs {
 
     @Operation(summary = "Issue a certificate (staff only) — requires COMPLETED enrollment, one per learner per course")

@@ -25,8 +25,13 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Enrollment lifecycle — enroll, complete, drop, re-enroll.
- * Swagger/OpenAPI docs live in CourseEnrollmentControllerDocs.
+ * ENROLLMENTS controller — connects a student to a course.
+ *
+ * Study note: the security pattern here is "never trust the userId in the
+ * request body". If a STUDENT calls enroll(), we overwrite the body's userId
+ * with the id from their JWT, so they can only ever enroll themselves.
+ * Staff keep full control and may enroll anyone.
+ * Swagger docs live in CourseEnrollmentControllerDocs.
  */
 @RestController
 @RequestMapping("/api/lms/enrollments")
@@ -36,18 +41,25 @@ public class CourseEnrollmentController implements CourseEnrollmentControllerDoc
     private final CourseEnrollmentService enrollmentService;
     private final CurrentUserService currentUserService;
 
+    // ── Reads ────────────────────────────────────────────────
+
+    // Roster for one course — staff only (students must not see class lists).
     @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     @GetMapping("/course/{courseId}")
     public ResponseEntity<ApiResponse<List<EnrollmentResponse>>> getByCourse(@PathVariable Long courseId) {
         return ResponseEntity.ok(ApiResponse.success(enrollmentService.getEnrollmentsByCourse(courseId)));
     }
 
+    // A student's own enrollments — guard blocks students from
+    // reading somebody else's list by guessing the id.
     @GetMapping("/user/{userId}")
     public ResponseEntity<ApiResponse<List<EnrollmentResponse>>> getByUser(@PathVariable Long userId) {
         currentUserService.requireOwnAccountOrStaff(userId, "enrollments");
         return ResponseEntity.ok(ApiResponse.success(enrollmentService.getEnrollmentsByUser(userId)));
     }
 
+    // Two-step protection: load the record FIRST, then check its userId
+    // belongs to the caller (or caller is staff) before returning it.
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<EnrollmentResponse>> getById(@PathVariable Long id) {
         EnrollmentResponse enrollment = enrollmentService.getEnrollmentById(id);
@@ -55,6 +67,9 @@ public class CourseEnrollmentController implements CourseEnrollmentControllerDoc
         return ResponseEntity.ok(ApiResponse.success(enrollment));
     }
 
+    // ── Writes ───────────────────────────────────────────────
+
+    // Self-enroll for students (userId forced from token), staff can enroll anyone.
     @PostMapping
     public ResponseEntity<ApiResponse<EnrollmentResponse>> enroll(
             @Valid @RequestBody EnrollmentRequest request) {
@@ -65,6 +80,7 @@ public class CourseEnrollmentController implements CourseEnrollmentControllerDoc
                 .body(ApiResponse.success("User enrolled successfully", enrollmentService.enroll(request)));
     }
 
+    // Staff move an enrollment through its lifecycle: ACTIVE -> COMPLETED / DROPPED.
     @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     @PatchMapping("/{id}/status")
     public ResponseEntity<ApiResponse<EnrollmentResponse>> updateStatus(
@@ -74,6 +90,8 @@ public class CourseEnrollmentController implements CourseEnrollmentControllerDoc
                 enrollmentService.updateStatus(id, status)));
     }
 
+    // Unenroll: owner of the record or staff. Again, ownership is checked
+    // against the record's userId, not against anything the client sends.
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> unenroll(@PathVariable Long id) {
         currentUserService.requireOwnAccountOrStaff(

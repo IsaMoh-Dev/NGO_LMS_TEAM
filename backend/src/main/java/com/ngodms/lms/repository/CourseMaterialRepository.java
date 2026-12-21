@@ -10,7 +10,13 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-/** Material data access including the paged type-filtered listing for the catalog endpoint. */
+/**
+ * MATERIAL repository.
+ *
+ * Study note: two finder shapes appear across this project — List<...> for
+ * small per-course collections (fine to load fully) and Page<...> for the
+ * big catalog listing (must be paginated to stay fast).
+ */
 @Repository
 public interface CourseMaterialRepository extends JpaRepository<CourseMaterial, Long> {
     List<CourseMaterial> findByCourseId(Long courseId);

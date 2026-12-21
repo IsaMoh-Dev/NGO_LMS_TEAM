@@ -10,7 +10,16 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
-/** Submission data access. */
+/**
+ * SUBMISSION repository (one row = one student's answer to one assignment).
+ *
+ * Study note: findByAssignmentIdAndStudentId backs the "resubmit updates
+ * instead of duplicating" rule — if a row exists for that pair, the
+ * service overwrites its content and reverts the status to SUBMITTED.
+ *
+ * The hand-written deletes walk relationships (submission -> assignment ->
+ * course) because derived-name deletes cannot join across two hops.
+ */
 @Repository
 public interface AssignmentSubmissionRepository extends JpaRepository<AssignmentSubmission, Long> {
 

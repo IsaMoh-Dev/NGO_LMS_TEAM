@@ -6,6 +6,10 @@ import com.ngodms.lms.dto.response.AttendanceResponse;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * ATTENDANCE service contract — upsert marking plus course/date/user reads
+ * and the attendance-rate percentage.
+ */
 public interface AttendanceService {
 
     /**

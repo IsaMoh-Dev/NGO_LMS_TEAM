@@ -5,6 +5,12 @@ import com.ngodms.lms.dto.response.EnrollmentResponse;
 
 import java.util.List;
 
+/**
+ * ENROLLMENT service contract — the student/course lifecycle:
+ * enroll -> (status changes) -> COMPLETED or unenroll.
+ * The Impl enforces duplicates, reactivation of dropped rows, and the
+ * course-status prerequisite for enrollment.
+ */
 public interface CourseEnrollmentService {
 
     List<EnrollmentResponse> getEnrollmentsByCourse(Long courseId);

@@ -14,7 +14,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
-/** Swagger documentation for AuthController. Tag and security scheme are defined in SwaggerConfig. */
+/** Swagger docs for AuthController. STUDY NOTE: this interface holds ONLY the
+ *  @Operation/@ApiResponse annotations; AuthController implements it and
+ *  springdoc reads the annotations from the inherited methods. That keeps
+ *  endpoint descriptions out of the real business code. Tag + security
+ *  scheme are defined once in SwaggerConfig. */
 public interface AuthControllerDocs {
 
     @Operation(summary = "Sign in",

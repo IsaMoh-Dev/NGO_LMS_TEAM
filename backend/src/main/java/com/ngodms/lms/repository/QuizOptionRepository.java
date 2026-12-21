@@ -14,6 +14,8 @@ public interface QuizOptionRepository extends JpaRepository<QuizOption, Long> {
 
     List<QuizOption> findByQuestionId(Long questionId);
 
+    // findByQuestionIdIn: the "In" suffix becomes SQL WHERE question_id IN (...),
+    // fetching options for MANY questions in ONE query instead of one per question.
     List<QuizOption> findByQuestionIdIn(Collection<Long> questionIds);
 
     @Modifying

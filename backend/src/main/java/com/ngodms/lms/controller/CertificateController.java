@@ -22,8 +22,13 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Certificate issuance, listing and public serial verification.
- * Swagger/OpenAPI docs live in CertificateControllerDocs.
+ * CERTIFICATES controller — proof of course completion.
+ *
+ * Study note: every certificate carries a unique SERIAL NUMBER (e.g.
+ * NGO-2026-000042). The /verify/{serial} endpoint is PUBLIC — anyone can
+ * check a certificate is real without logging in, which is the whole point
+ * of a certificate. Students can read only their own certificates.
+ * Swagger docs live in CertificateControllerDocs.
  */
 @RestController
 @RequestMapping("/api/lms/certificates")
@@ -33,6 +38,8 @@ public class CertificateController implements CertificateControllerDocs {
     private final CertificateService certificateService;
     private final CurrentUserService currentUserService;
 
+    // Issue rules live in the service: enrollment must be COMPLETED and
+    // the student must not already hold a certificate for that course.
     @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     @PostMapping
     public ResponseEntity<ApiResponse<CertificateResponse>> issue(
@@ -42,6 +49,8 @@ public class CertificateController implements CertificateControllerDocs {
                         certificateService.issueCertificate(request)));
     }
 
+    // PUBLIC endpoint (no @PreAuthorize): employers/NGOs verify a serial
+    // number. Unknown serials return 404 through GlobalExceptionHandler.
     @GetMapping("/verify/{serialNumber}")
     public ResponseEntity<ApiResponse<CertificateResponse>> verify(
             @PathVariable String serialNumber) {
@@ -57,6 +66,7 @@ public class CertificateController implements CertificateControllerDocs {
                 certificateService.getCertificatesByCourse(courseId)));
     }
 
+    // Students read only their own certificates; staff read any list.
     @GetMapping("/user/{userId}")
     public ResponseEntity<ApiResponse<List<CertificateResponse>>> getByUser(
             @PathVariable Long userId) {

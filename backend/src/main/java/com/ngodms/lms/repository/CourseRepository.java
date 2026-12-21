@@ -10,8 +10,11 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * Course data access, including duplicate-title checks and one grouped query that
- * returns per-course material and quiz counts for list projections.
+ * COURSE repository (data access layer).
+ *
+ * Study note: Spring Data writes the SQL FOR you. findByStatus(...) becomes
+ * "SELECT * FROM course WHERE status = ?" just from the method NAME — no
+ * query to write. Only countChildrenPerCourse needs a hand-written @Query.
  */
 @Repository
 public interface CourseRepository extends JpaRepository<Course, Long> {
@@ -22,7 +25,9 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     /** Case-insensitive title search; used by the catalog ?search= parameter. */
     Page<Course> findByTitleContainingIgnoreCase(String keyword, Pageable pageable);
 
+    // Duplicate-title guard per instructor: true on create-conflict...
     boolean existsByTitleAndInstructorId(String title, Long instructorId);
+    // ...and on update-conflict (IdNot excludes the row being edited itself).
     boolean existsByTitleAndInstructorIdAndIdNot(String title, Long instructorId, Long id);
 
     /**

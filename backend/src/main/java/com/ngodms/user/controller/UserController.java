@@ -26,8 +26,14 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * ADMIN-only account management.
- * Swagger/OpenAPI docs live in UserControllerDocs.
+ * ADMIN-ONLY account management.
+ *
+ * Study note: @PreAuthorize on the class guards EVERY endpoint here —
+ * only ADMINs can create, edit or delete accounts. Students and
+ * instructors use ProfileController (/api/users/me) instead.
+ * Deleting a user is FK-safe: their enrollments, attempts, attendance,
+ * certificates and submissions are cleaned first (see UserService).
+ * Swagger docs live in UserControllerDocs.
  */
 @RestController
 @RequestMapping("/api/users")
@@ -35,6 +41,7 @@ import java.util.Set;
 @PreAuthorize("hasRole('ADMIN')")
 public class UserController implements UserControllerDocs {
 
+    // Sort whitelist for the paged account listing.
     private static final Set<String> SORTABLE_PROPERTIES =
             Set.of("id", "fullName", "email", "createdAt", "updatedAt");
 
@@ -50,6 +57,7 @@ public class UserController implements UserControllerDocs {
         return ResponseEntity.ok(ApiResponse.success(userService.getAllUsers(role, pageable)));
     }
 
+    // Shortcut list of instructors — feeds the course create form.
     @GetMapping("/instructors")
     public ResponseEntity<ApiResponse<List<UserResponse>>> getInstructors() {
         return ResponseEntity.ok(ApiResponse.success(userService.getInstructors()));

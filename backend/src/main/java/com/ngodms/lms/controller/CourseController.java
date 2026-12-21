@@ -26,14 +26,22 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Course catalog — reads open to all authenticated accounts; writes require staff.
- * Swagger/OpenAPI docs live in CourseControllerDocs.
+ * COURSES controller — the "front door" of the LMS.
+ *
+ * Study note: a controller has ONE job — take the HTTP request, check WHO is
+ * allowed to call it (@PreAuthorize), and hand the work to a service. All real
+ * logic (rules, database) lives in CourseServiceImpl, never here.
+ *
+ * Reads (GET) are open to every logged-in account; writes (POST/PUT/DELETE)
+ * require ADMIN or INSTRUCTOR. Swagger docs live in CourseControllerDocs.
  */
 @RestController
 @RequestMapping("/api/lms/courses")
 @RequiredArgsConstructor
 public class CourseController implements CourseControllerDocs {
 
+    // Sort whitelist: users can only sort by these column names.
+    // Without it, ?sort= on a random string could leak SQL errors.
     private static final Set<String> SORTABLE_PROPERTIES =
             Set.of("id", "title", "status", "createdAt", "updatedAt");
 
@@ -46,8 +54,10 @@ public class CourseController implements CourseControllerDocs {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String sort) {
+        // Build a safe Pageable (clamps page size, validates sort field).
         var pageable = Paging.pageable(page, size, sort, SORTABLE_PROPERTIES);
         PagedResponse<CourseResponse> courses;
+        // One endpoint, three behaviours: search beats status beats plain list.
         if (search != null && !search.isBlank()) {
             courses = courseService.searchCourses(search, pageable);
         } else if (status != null) {
@@ -63,12 +73,15 @@ public class CourseController implements CourseControllerDocs {
         return ResponseEntity.ok(ApiResponse.success(courseService.getCourseById(id)));
     }
 
+    // List all courses a specific instructor teaches (used by instructor pages).
     @GetMapping("/instructor/{instructorId}")
     public ResponseEntity<ApiResponse<List<CourseResponse>>> getCoursesByInstructor(
             @PathVariable Long instructorId) {
         return ResponseEntity.ok(ApiResponse.success(courseService.getCoursesByInstructor(instructorId)));
     }
 
+    // ── Staff-only writes ────────────────────────────────────
+    // 201 CREATED is the correct status for "new resource was made".
     @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     @PostMapping
     public ResponseEntity<ApiResponse<CourseResponse>> createCourse(
@@ -85,6 +98,8 @@ public class CourseController implements CourseControllerDocs {
         return ResponseEntity.ok(ApiResponse.success("Course updated", courseService.updateCourse(id, request)));
     }
 
+    // Deleting a course also removes its materials, quizzes, attempts,
+    // enrollments, attendance, certificates and assignments (service cascade).
     @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteCourse(@PathVariable Long id) {

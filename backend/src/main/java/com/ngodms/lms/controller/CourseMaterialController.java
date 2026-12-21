@@ -32,17 +32,27 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Course material CRUD and file upload/download.
- * Swagger/OpenAPI docs live in CourseMaterialControllerDocs.
+ * MATERIALS controller — learning content attached to a course.
+ *
+ * Study note: materials come in two flavours, handled by one controller:
+ *   1) URL materials — just a link (YouTube, Drive) sent as JSON (create/update)
+ *   2) Uploaded files — sent as multipart/form-data to /upload and stored on disk
+ * The download endpoint streams the file back with a Content-Disposition header,
+ * which tells the browser "save this as a file" instead of opening it inline.
+ * Swagger docs live in CourseMaterialControllerDocs.
  */
 @RestController
 @RequestMapping("/api/lms/materials")
 @RequiredArgsConstructor
 public class CourseMaterialController implements CourseMaterialControllerDocs {
 
+    // Allowed sort columns (same whitelist idea as CourseController).
     private static final Set<String> SORTABLE_PROPERTIES =
             Set.of("id", "title", "uploadedAt", "createdAt");
 
+    // Maps file extension -> HTTP Content-Type for downloads. Browsers need
+    // the right type to know how to treat the bytes (show image, save PDF...).
+    // Unknown extensions fall back to a generic byte stream.
     private static final Map<String, MediaType> EXTENSION_MEDIA_TYPES = Map.ofEntries(
             Map.entry("pdf", MediaType.APPLICATION_PDF),
             Map.entry("doc", MediaType.APPLICATION_OCTET_STREAM),
@@ -88,6 +98,9 @@ public class CourseMaterialController implements CourseMaterialControllerDocs {
         return ResponseEntity.ok(ApiResponse.success(materialService.getMaterialById(id)));
     }
 
+    // File download returns the raw file, NOT the ApiResponse envelope —
+    // the body must be pure bytes so browsers can save them directly.
+    // Access rules live in the service: staff always, students only if enrolled.
     @GetMapping("/files/{id}")
     public ResponseEntity<Resource> downloadFile(@PathVariable Long id) {
         MaterialFileResponse file = materialService.loadMaterialFile(id);
@@ -100,6 +113,9 @@ public class CourseMaterialController implements CourseMaterialControllerDocs {
                 .body(file.getResource());
     }
 
+    // ── Staff-only writes ────────────────────────────────────
+
+    // Create a URL-based material (link only, no file on our server).
     @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     @PostMapping
     public ResponseEntity<ApiResponse<CourseMaterialResponse>> create(
@@ -108,6 +124,8 @@ public class CourseMaterialController implements CourseMaterialControllerDocs {
                 .body(ApiResponse.success("Material created", materialService.createMaterial(request)));
     }
 
+    // Multipart upload: form fields + the file itself. consumes= tells Spring
+    // this endpoint only accepts multipart/form-data requests.
     @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<CourseMaterialResponse>> upload(

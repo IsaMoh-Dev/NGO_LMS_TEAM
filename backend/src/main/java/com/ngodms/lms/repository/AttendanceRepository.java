@@ -9,7 +9,16 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-/** Attendance data access; status-keyed counts back the course and overall attendance rates. */
+/**
+ * ATTENDANCE repository.
+ *
+ * Study note: the three-field finder mirrors the UNIQUE constraint
+ * (course + user + session_date) — that is what makes the mark-attendance
+ * UPSERT possible: first try to find the existing row, update it or insert.
+ *
+ * countByCourseIdAndStatus feeds the attendance RATE: count of PRESENT/LATE
+ * rows divided by all rows for the course.
+ */
 @Repository
 public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
 

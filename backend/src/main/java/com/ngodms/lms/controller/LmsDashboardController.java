@@ -12,8 +12,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Staff dashboard — aggregated LMS statistics.
- * Swagger/OpenAPI docs live in LmsDashboardControllerDocs.
+ * STAFF DASHBOARD controller — one endpoint returning all counts.
+ *
+ * Study note: @PreAuthorize on the CLASS applies to every method inside,
+ * a shorter way to guard a read-only stats endpoint. The numbers themselves
+ * are assembled in LmsDashboardServiceImpl.
+ * Swagger docs live in LmsDashboardControllerDocs.
  */
 @RestController
 @RequestMapping("/api/lms/dashboard")

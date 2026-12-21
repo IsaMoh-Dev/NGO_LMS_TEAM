@@ -25,8 +25,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Session attendance recording and history.
- * Swagger/OpenAPI docs live in AttendanceControllerDocs.
+ * ATTENDANCE controller — who came to which session, on which day.
+ *
+ * Study note: attendance follows an UPSERT pattern — marking the same
+ * student + course + date twice updates the status instead of creating a
+ * second row, so one student/date pair is always unique.
+ * Staff record attendance; students can only READ their own records.
+ * Swagger docs live in AttendanceControllerDocs.
  */
 @RestController
 @RequestMapping("/api/lms/attendance")
@@ -36,6 +41,7 @@ public class AttendanceController implements AttendanceControllerDocs {
     private final AttendanceService attendanceService;
     private final CurrentUserService currentUserService;
 
+    // Upsert mark/update for one student on one session date.
     @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     @PostMapping
     public ResponseEntity<ApiResponse<AttendanceResponse>> markAttendance(
@@ -45,6 +51,8 @@ public class AttendanceController implements AttendanceControllerDocs {
                         attendanceService.markAttendance(request)));
     }
 
+    // ── Staff reads ──────────────────────────────────────────
+
     @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     @GetMapping("/course/{courseId}")
     public ResponseEntity<ApiResponse<List<AttendanceResponse>>> getByCourse(
@@ -53,6 +61,7 @@ public class AttendanceController implements AttendanceControllerDocs {
                 attendanceService.getAttendanceByCourse(courseId)));
     }
 
+    // @DateTimeFormat(ISO.DATE) parses path dates like 2026-01-15 into LocalDate.
     @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     @GetMapping("/course/{courseId}/date/{sessionDate}")
     public ResponseEntity<ApiResponse<List<AttendanceResponse>>> getByCourseAndDate(
@@ -62,6 +71,7 @@ public class AttendanceController implements AttendanceControllerDocs {
                 attendanceService.getAttendanceByCourseAndDate(courseId, sessionDate)));
     }
 
+    // Simple math endpoint: (PRESENT + LATE) / total records * 100.
     @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     @GetMapping("/course/{courseId}/rate")
     public ResponseEntity<ApiResponse<Map<String, Integer>>> getRate(@PathVariable Long courseId) {
@@ -69,6 +79,9 @@ public class AttendanceController implements AttendanceControllerDocs {
                 Map.of("attendanceRate", attendanceService.getAttendanceRate(courseId))));
     }
 
+    // ── Student reads ────────────────────────────────────────
+
+    // Any user's attendance — blocked for students unless it is their own id.
     @GetMapping("/user/{userId}")
     public ResponseEntity<ApiResponse<List<AttendanceResponse>>> getByUser(@PathVariable Long userId) {
         currentUserService.requireOwnAccountOrStaff(userId, "attendance records");
@@ -76,6 +89,7 @@ public class AttendanceController implements AttendanceControllerDocs {
                 attendanceService.getAttendanceByUser(userId)));
     }
 
+    // Shortcut: "my attendance" resolves the caller from the token directly.
     @GetMapping("/my")
     public ResponseEntity<ApiResponse<List<AttendanceResponse>>> getMyAttendance() {
         User current = currentUserService.requireCurrentUser();

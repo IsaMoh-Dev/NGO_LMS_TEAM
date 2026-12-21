@@ -5,6 +5,10 @@ import com.ngodms.lms.dto.response.CertificateResponse;
 
 import java.util.List;
 
+/**
+ * CERTIFICATE service contract — issuance guarded by a COMPLETED enrollment,
+ * one certificate per course+student, serial-number verification, listings.
+ */
 public interface CertificateService {
 
     /**

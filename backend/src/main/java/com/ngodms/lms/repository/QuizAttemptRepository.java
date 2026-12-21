@@ -8,9 +8,15 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * Attempt data access. The List-returning finder for quiz+user is deliberate:
+ * QUIZ ATTEMPT repository (one row = one student sitting one quiz).
+ *
+ * Study note: the List-returning finder for quiz+user is deliberate:
  * retake-enabled quizzes accumulate multiple attempts, so an Optional finder would
  * break on the second row.
+ *
+ * The @Modifying deletes participate in BOTH cascade chains — deleting a
+ * quiz removes its attempts, and deleting a USER removes that person's whole
+ * attempt history (answers are wiped first by QuizAttemptAnswerRepository).
  */
 @Repository
 public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> {

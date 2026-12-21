@@ -9,12 +9,16 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * Question data access. The grouped countPerQuiz projection feeds quiz list
- * responses without loading any question rows.
+ * QUIZ QUESTION repository.
+ *
+ * Study note: questions belong to exactly one quiz and are deleted with it.
+ * The grouped countPerQuiz projection feeds quiz list responses without
+ * loading any question rows (avoids the N+1 query problem).
  */
 @Repository
 public interface QuizQuestionRepository extends JpaRepository<QuizQuestion, Long> {
 
+    // OrderByQuestionOrder keeps questions in the author's intended order.
     List<QuizQuestion> findByQuizIdOrderByQuestionOrder(Long quizId);
 
     @Modifying

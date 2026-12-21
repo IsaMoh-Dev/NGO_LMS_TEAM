@@ -33,20 +33,27 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Assignment CRUD and submission grading.
- * All Swagger/OpenAPI annotations are in AssignmentControllerDocs.
+ * ASSIGNMENTS controller — homework plus submission grading.
+ *
+ * Study note: two different actors use this file.
+ *   - Staff: create assignments and GRADE submissions (all @PreAuthorize'd).
+ *   - Students: submit their own work and read their own submissions.
+ * The student id for submit/"my-submission" always comes from the JWT via
+ * CurrentUserService — students can never grade or submit for someone else.
+ * Swagger docs live in AssignmentControllerDocs.
  */
 @RestController
 @RequestMapping("/api/lms/assignments")
 @RequiredArgsConstructor
 public class AssignmentController implements AssignmentControllerDocs {
 
+    // Sort whitelist (id, title, dueDate, status...).
     private static final Set<String> SORTABLE = Set.of("id", "title", "dueDate", "status", "createdAt");
 
     private final AssignmentService assignmentService;
     private final CurrentUserService currentUserService;
 
-    // ── Assignment CRUD ──────────────────────────────────────
+    // Assignment CRUD is staff-only: students read, staff author.
 
     @GetMapping("/course/{courseId}")
     public ResponseEntity<ApiResponse<PagedResponse<AssignmentResponse>>> getByCourse(
@@ -89,8 +96,10 @@ public class AssignmentController implements AssignmentControllerDocs {
         return ResponseEntity.ok(ApiResponse.success("Assignment deleted", null));
     }
 
-    // ── Submissions ──────────────────────────────────────────
+    // ── Student submissions ─────────────────────────────────
 
+    // Student submits (or re-submits) — studentId is taken from their token,
+    // so the URL path never decides WHO is submitting.
     @PostMapping("/{assignmentId}/submit")
     public ResponseEntity<ApiResponse<SubmissionResponse>> submit(
             @PathVariable Long assignmentId,
@@ -109,6 +118,7 @@ public class AssignmentController implements AssignmentControllerDocs {
                 assignmentService.getSubmissionsByAssignment(assignmentId)));
     }
 
+    // "My submission" for the logged-in student — no id guessing possible.
     @GetMapping("/{assignmentId}/my-submission")
     public ResponseEntity<ApiResponse<SubmissionResponse>> getMySubmission(
             @PathVariable Long assignmentId) {
@@ -117,6 +127,7 @@ public class AssignmentController implements AssignmentControllerDocs {
                 assignmentService.getMySubmission(assignmentId, student.getId())));
     }
 
+    // Students see only their own submission list; staff see any student's.
     @GetMapping("/submissions/student/{studentId}")
     public ResponseEntity<ApiResponse<List<SubmissionResponse>>> getByStudent(
             @PathVariable Long studentId) {
@@ -130,6 +141,7 @@ public class AssignmentController implements AssignmentControllerDocs {
                 assignmentService.getSubmissionsByStudent(studentId)));
     }
 
+    // Grading records WHO graded — grader id also comes from the token.
     @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     @PutMapping("/submissions/{submissionId}/grade")
     public ResponseEntity<ApiResponse<SubmissionResponse>> grade(

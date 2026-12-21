@@ -9,7 +9,16 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
-/** Enrollment data access; exists/find checks back duplicate prevention and drop-reactivation. */
+/**
+ * ENROLLMENT repository.
+ *
+ * Study note: the three-field finder matches the UNIQUE constraint
+ * (course_id + user_id) in the database — it powers duplicate-enrollment
+ * prevention and drop/reactivate logic in the service.
+ *
+ * @Modifying deletes are JPQL bulk deletes used when a course or user is
+ * removed: cheaper and safer than loading every row into memory first.
+ */
 @Repository
 public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollment, Long> {
     List<CourseEnrollment> findByCourseId(Long courseId);

@@ -13,7 +13,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
-/** Swagger documentation for CourseController. Tag and security scheme are defined in SwaggerConfig. */
+/** Swagger docs for CourseController. STUDY NOTE: interface holds ONLY the
+ *  @Operation/@ApiResponse annotations; CourseController implements it and
+ *  springdoc reads them from the inherited methods, keeping business code
+ *  clean. Tag + security scheme live in SwaggerConfig. */
 public interface CourseControllerDocs {
 
     @Operation(summary = "List courses — filter by status or keyword search, paged",

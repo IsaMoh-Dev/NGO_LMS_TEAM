@@ -9,6 +9,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+/**
+ * MATERIAL service contract — two creation paths: link a URL, or upload a
+ * real file (which MaterialStorageService saves to disk). File downloads
+ * are access-checked here as well.
+ */
 public interface CourseMaterialService {
 
     PagedResponse<CourseMaterialResponse> getAllMaterials(String type, Pageable pageable);

@@ -16,7 +16,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
-/** Swagger documentation for CourseMaterialController. Tag and security scheme are defined in SwaggerConfig. */
+/** Swagger docs for CourseMaterialController. STUDY NOTE: interface holds ONLY the
+ *  @Operation/@ApiResponse annotations; the controller implements it and
+ *  springdoc reads them from the inherited methods, keeping business code
+ *  clean. Tag + security scheme live in SwaggerConfig. */
 public interface CourseMaterialControllerDocs {
 
     @Operation(summary = "List materials — paged, optional type filter")
