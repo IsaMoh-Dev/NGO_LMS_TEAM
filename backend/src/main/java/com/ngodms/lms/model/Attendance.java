@@ -16,7 +16,14 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 /**
- * One attendance record per student, per course, per session date.
+ * Maps to the "course_attendance" table.
+ * Records whether a specific student was present on a specific day for a specific course.
+ *
+ * Status values: PRESENT, ABSENT, LATE, EXCUSED
+ *
+ * The unique constraint (course + student + date) means:
+ *   - You cannot add two attendance records for the same person on the same day
+ *   - If you mark attendance twice, the second call updates the existing row (upsert)
  */
 @Entity
 @Table(
@@ -26,8 +33,7 @@ import java.time.LocalDate;
                 columnNames = {"course_id", "user_id", "session_date"}
         )
 )
-@Getter
-@Setter
+@Getter @Setter
 @NoArgsConstructor
 public class Attendance extends BaseEntity {
 
@@ -39,9 +45,11 @@ public class Attendance extends BaseEntity {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    // The date of the class session, e.g. 2026-12-18
     @Column(name = "session_date", nullable = false)
     private LocalDate sessionDate;
 
+    // PRESENT / ABSENT / LATE / EXCUSED
     @Column(nullable = false, length = 20)
     private String status;
 }

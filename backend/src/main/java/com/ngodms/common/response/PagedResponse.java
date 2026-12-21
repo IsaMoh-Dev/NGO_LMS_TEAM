@@ -7,22 +7,26 @@ import lombok.Setter;
 import java.util.List;
 
 /**
- * Envelope for paginated list endpoints, carried in ApiResponse.data. Lets clients
- * render page navigation without depending on Spring's Page serialization format.
+ * Wrapper returned by every paginated list endpoint.
+ *
+ * Instead of Spring's raw Page object (which has lots of internal fields
+ * the client doesn't need), we send this clean shape:
+ *   { content: [...], page: 0, size: 20, totalElements: 150, totalPages: 8, hasNext: true }
+ *
+ * <T> is the item type — e.g. CourseResponse, UserResponse.
  */
 @Getter
 @Setter
 public class PagedResponse<T> {
 
-    /** Content of the current page, already mapped to response DTOs. */
-    private List<T> content;
-    private int page;
-    private int size;
-    private long totalElements;
-    private int totalPages;
-    private boolean hasNext;
+    private List<T> content;       // the items on the current page
+    private int page;              // current page number (zero-based)
+    private int size;              // how many items per page
+    private long totalElements;    // total items across ALL pages
+    private int totalPages;        // how many pages exist in total
+    private boolean hasNext;       // true if there is a next page to fetch
 
-    /** Fills the envelope from a Spring Data page of already-mapped DTOs. */
+    /** Helper: build a PagedResponse from a Spring Data Page object. */
     public static <T> PagedResponse<T> from(Page<T> page) {
         PagedResponse<T> resp = new PagedResponse<>();
         resp.setContent(page.getContent());

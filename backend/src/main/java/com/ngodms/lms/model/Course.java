@@ -13,30 +13,37 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * A deliverable course: taught by one instructor account (nullable when unassigned),
- * with a lifecycle status of ACTIVE / DRAFT / ARCHIVED and a duration in hours.
- * Materials, quizzes, enrollments, attendance and certificates all hang off it.
+ * Maps to the "courses" table.
+ * The central entity — almost everything in the LMS belongs to a course:
+ * materials, quizzes, enrollments, assignments, attendance, certificates.
+ *
+ * Status lifecycle:
+ *   DRAFT → being prepared by instructor
+ *   ACTIVE → visible to students and open for enrollment
+ *   ARCHIVED → kept for records but no longer active
  */
 @Entity
 @Table(name = "courses")
-@Getter
-@Setter
+@Getter @Setter
 @NoArgsConstructor
 public class Course extends BaseEntity {
 
     @Column(nullable = false, length = 200)
     private String title;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT")  // TEXT = no length limit in the DB
     private String description;
 
+    // FetchType.LAZY = don't load the instructor from DB unless you actually use it
+    // JoinColumn = stores instructor_id in the courses table (foreign key)
+    // nullable = a course can exist without an instructor assigned
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "instructor_id")
     private User instructor;
 
     @Column(name = "duration")
-    private Integer duration;
+    private Integer duration;  // in hours
 
     @Column(nullable = false, length = 30)
-    private String status = "ACTIVE";
+    private String status = "ACTIVE";  // default on create
 }

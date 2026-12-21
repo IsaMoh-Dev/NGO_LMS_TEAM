@@ -50,9 +50,23 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Quiz authoring and attempt grading: question/option shape validation, enrollment
- * and retake prerequisites, duration enforcement on submit, per-question answer
- * persistence and score computation.
+ * Handles quiz authoring and grading.
+ *
+ * Rules enforced when creating/updating a quiz:
+ *   - Each question needs at least 2 options
+ *   - Exactly 1 option per question must be correct
+ *   - Sum of question marks must not exceed the quiz's total marks
+ *   - Question types: only SINGLE_CHOICE or TRUE_FALSE
+ *
+ * Rules enforced when starting an attempt:
+ *   - Student must be enrolled in the quiz's course
+ *   - Only 1 IN_PROGRESS attempt at a time
+ *   - Retakes only allowed if quiz.retakesAllowed = true
+ *
+ * Rules enforced when submitting:
+ *   - Attempt must still be IN_PROGRESS
+ *   - Submission must happen before durationMinutes expires
+ *   - Every answer is saved in QuizAttemptAnswer for auditing
  */
 @Service
 @RequiredArgsConstructor

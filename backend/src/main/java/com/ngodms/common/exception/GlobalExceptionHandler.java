@@ -19,35 +19,34 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Central translator from exceptions to the uniform ApiResponse envelope, so every
- * error path leaves the API with a consistent JSON shape and status code.
+ * Catches every exception thrown anywhere in the app and converts it into
+ * a proper ApiResponse with the right HTTP status code.
  *
- * Policy notes:
- * - Client-caused problems map to 4xx with actionable messages.
- * - Anything else reaches only the generic 500 handler: full details go to the
- *   server log, clients receive a constant message, and internal messages never
- *   leak into responses.
+ * Without this, Spring would return its own ugly error format.
+ * With this, the client always gets: { success, message, data, timestamp }.
+ *
+ * @RestControllerAdvice means "apply this to all controllers automatically".
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    /** Missing entity addressed by id/serial -> 404. */
+    // A record was not found → 404 Not Found
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleNotFound(ResourceNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiResponse.error(ex.getMessage()));
     }
 
-    /** Invalid input or violated business rule (service-thrown) -> 400. */
+    // Bad client input or violated business rule → 400 Bad Request
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<ApiResponse<Void>> handleBadRequest(BadRequestException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error(ex.getMessage()));
     }
 
-    /** Bean-validation failure on a @Valid request body -> 400 with field errors. */
+    // @Valid annotation on a request DTO failed → 400 with a map of field errors
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Map<String, String>>> handleValidation(
             MethodArgumentNotValidException ex) {
@@ -59,14 +58,14 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.validationError("Validation failed", errors));
     }
 
-    /** Request body missing or not parseable as JSON -> 400. */
+    // Request body is missing or is not valid JSON → 400
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiResponse<Void>> handleUnreadable(HttpMessageNotReadableException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error("The request body is missing or not valid JSON."));
     }
 
-    /** Path/query value that cannot be converted (e.g. /courses/abc) -> 400. */
+    // Path/query variable is the wrong type, e.g. /courses/abc instead of /courses/42 → 400
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiResponse<Void>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -74,35 +73,29 @@ public class GlobalExceptionHandler {
                         + ex.getName() + "'."));
     }
 
-    /** Authenticated but not permitted (e.g. @PreAuthorize denial) -> 403. */
+    // User is logged in but does not have permission for this action → 403 Forbidden
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiResponse.error("You do not have permission to perform this action."));
     }
 
-    /** Bad or missing credentials -> 401. */
+    // No token or invalid token → 401 Unauthorized
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ApiResponse<Void>> handleAuthentication(AuthenticationException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ApiResponse.error("Authentication is required."));
     }
 
-    /**
-     * Database constraint violation -> 409. Most often a concurrent duplicate insert
-     * (email, enrollment) that slipped past the service-level exists-check; the
-     * specifics stay out of the response because they can name schema internals.
-     */
+    // Database rejected the insert/update (e.g. duplicate email) → 409 Conflict
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiResponse<Void>> handleIntegrityViolation(DataIntegrityViolationException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiResponse.error("The request conflicts with existing data, such as a duplicate record."));
     }
 
-    /**
-     * Last resort -> 500 with a constant message. Raw exception text is never echoed
-     * to clients; the stack trace is logged server-side for diagnosis.
-     */
+    // Anything else unexpected → 500 Internal Server Error.
+    // The real error is logged server-side only — never sent to the client.
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneral(RuntimeException ex) {
         log.error("Unhandled exception", ex);

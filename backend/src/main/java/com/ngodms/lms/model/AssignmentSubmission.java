@@ -17,9 +17,15 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * One student's response to an assignment. The (assignment, student) pair is
- * unique so each student submits once; re-submission overwrites the same row.
- * Statuses: SUBMITTED, GRADED.
+ * Maps to the "assignment_submissions" table.
+ * One row = one student's answer to one assignment.
+ *
+ * Status flow:
+ *   SUBMITTED → student submitted their work, waiting for grading
+ *   GRADED    → staff gave a score and optional feedback
+ *
+ * Re-submission overwrites this same row (not a new row).
+ * The unique constraint ensures one student = one submission per assignment.
  */
 @Entity
 @Table(
@@ -29,42 +35,50 @@ import java.time.LocalDateTime;
         columnNames = {"assignment_id", "student_id"}
     )
 )
-@Getter
-@Setter
+@Getter @Setter
 @NoArgsConstructor
 public class AssignmentSubmission extends BaseEntity {
 
+    // The assignment this response is for
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assignment_id", nullable = false)
     private Assignment assignment;
 
+    // The student who submitted
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "student_id", nullable = false)
     private User student;
 
+    // The student's written answer (can be null if they attached a file instead)
     @Column(name = "submission_text", columnDefinition = "TEXT")
     private String submissionText;
 
+    // URL to an attached file (can be null if they wrote text instead)
     @Column(name = "file_url", length = 500)
     private String fileUrl;
 
+    // When the student hit "Submit"
     @Column(name = "submitted_at", nullable = false)
     private LocalDateTime submittedAt;
 
+    // The score given by staff (null until graded)
     @Column(precision = 8, scale = 2)
     private BigDecimal score;
 
+    // Written feedback from staff (null until graded)
     @Column(columnDefinition = "TEXT")
     private String feedback;
 
+    // When a staff member graded it (null until graded)
     @Column(name = "graded_at")
     private LocalDateTime gradedAt;
 
+    // Which staff member graded it (null until graded)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "graded_by_id")
     private User gradedBy;
 
-    /** SUBMITTED or GRADED. */
+    // SUBMITTED → GRADED after staff grades it
     @Column(nullable = false, length = 30)
     private String status = "SUBMITTED";
 }

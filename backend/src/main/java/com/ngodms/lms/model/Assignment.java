@@ -15,17 +15,24 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * A task set for learners in a course. Statuses: OPEN, CLOSED, ARCHIVED.
- * Submissions are stored in AssignmentSubmission; the assignment carries only
- * the brief and the marking parameters.
+ * Maps to the "assignments" table.
+ * Represents a task (essay, project, etc.) that the instructor sets for students.
+ *
+ * Student responses are stored in AssignmentSubmission (a separate table).
+ * This entity only holds the assignment definition and marking criteria.
+ *
+ * Status values:
+ *   OPEN     → students can still submit
+ *   CLOSED   → no more submissions accepted
+ *   ARCHIVED → kept for history but no longer visible
  */
 @Entity
 @Table(name = "assignments")
-@Getter
-@Setter
+@Getter @Setter
 @NoArgsConstructor
 public class Assignment extends BaseEntity {
 
+    // The course this assignment belongs to
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
@@ -34,16 +41,17 @@ public class Assignment extends BaseEntity {
     private String title;
 
     @Column(columnDefinition = "TEXT")
-    private String description;
+    private String description;  // the task brief / instructions
 
-    /** When the assignment closes for new submissions. */
+    // After this date, new submissions are rejected
     @Column(name = "due_date")
-    private LocalDateTime dueDate;
+    private LocalDateTime dueDate;  // null = no deadline
 
+    // Maximum achievable score, default 100
     @Column(name = "max_score", nullable = false, precision = 8, scale = 2)
     private BigDecimal maxScore = new BigDecimal("100");
 
-    /** OPEN, CLOSED or ARCHIVED. */
+    // OPEN by default when created
     @Column(nullable = false, length = 30)
     private String status = "OPEN";
 }

@@ -1,10 +1,11 @@
 package com.ngodms.common.exception;
 
 /**
- * Signals a client-fixable problem (invalid value, violated business rule, duplicate
- * record). GlobalExceptionHandler translates it into HTTP 400 with the message in
- * the ApiResponse envelope. Throw it instead of IllegalArgumentException so the
- * message reaches the client rather than a generic 500.
+ * Thrown when the client sends bad data or breaks a business rule.
+ * Examples: "Email already exists", "Score cannot exceed max", "Quiz is closed".
+ *
+ * GlobalExceptionHandler catches this and returns HTTP 400 with the message.
+ * Use this instead of throwing IllegalArgumentException, which would become a 500.
  */
 public class BadRequestException extends RuntimeException {
 

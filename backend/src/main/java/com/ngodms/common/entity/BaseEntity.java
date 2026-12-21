@@ -14,10 +14,12 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 /**
- * Shared identity and audit columns for every JPA entity: auto-generated id plus
- * createdAt/updatedAt maintained automatically by the lifecycle callbacks below.
- * Domain classes extend this instead of re-declaring their own id and timestamp
- * fields.
+ * Parent class for every database entity.
+ *
+ * Instead of copying id + createdAt + updatedAt into every table class,
+ * all entities just extend this — they inherit the three fields automatically.
+ *
+ * @MappedSuperclass = "copy my columns into the child table, but I have no table of my own"
  */
 @Getter
 @Setter
@@ -25,23 +27,26 @@ import java.time.LocalDateTime;
 @MappedSuperclass
 public abstract class BaseEntity {
 
+    // Auto-incremented primary key — the database generates the number.
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Set once on first persist; never updated afterwards (updatable = false). */
+    // Set once when the row is first saved; never changed again (updatable = false).
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    /** Refreshed by Hibernate on every UPDATE of the row. */
+    // Refreshed by Hibernate every time the row is updated.
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    // JPA calls this automatically just before INSERT — sets createdAt.
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
     }
 
+    // JPA calls this automatically just before UPDATE — refreshes updatedAt.
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();

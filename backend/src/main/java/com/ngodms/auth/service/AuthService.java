@@ -25,10 +25,15 @@ import java.time.LocalDateTime;
 import java.util.Locale;
 
 /**
- * Authentication business logic: credential verification, STUDENT-only public
- * registration, refresh-token rotation and principal-scoped password changes.
- * Login responses deliberately use one generic failure message for every credential
- * problem so registered emails cannot be enumerated.
+ * Handles login, registration, password reset, and token refresh.
+ *
+ * Key design decisions:
+ *   1. Login uses ONE generic error message for all failures (wrong password,
+ *      unknown email, deactivated account) → prevents attackers from learning
+ *      which emails are registered (account enumeration protection).
+ *   2. Registration always creates STUDENT accounts — only admins can create ADMIN/INSTRUCTOR.
+ *   3. Password change revokes the old access token so it can't be replayed.
+ *   4. Reset codes are stored in the DB (not in memory) so server restarts don't lose them.
  */
 @Service
 @RequiredArgsConstructor

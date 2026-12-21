@@ -22,8 +22,15 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Certificate issuance: only for COMPLETED enrollments, one certificate per
- * learner/course, with a server-generated UUID serial for public verification.
+ * Issues certificates and handles public serial-number verification.
+ *
+ * Rules before issuing:
+ *   1. The student must be ENROLLED in the course
+ *   2. Their enrollment status must be COMPLETED
+ *   3. They must not already have a certificate for this course
+ *
+ * The serial number is a random UUID (e.g. "a3f7-be91-...")
+ * Anyone can call GET /api/lms/certificates/verify/{serial} to check if it's real.
  */
 @Service
 @RequiredArgsConstructor

@@ -26,9 +26,15 @@ import java.util.Set;
 
 /**
  * ADMIN-driven account management: paged listing with role filtering, creation,
- * partial updates, and FK-safe deletion. Valid roles are ADMIN, INSTRUCTOR and
- * STUDENT; the legacy MANAGER spelling is accepted and mapped to ADMIN.
- * Unknown values are rejected with a 400.
+ * partial updates, and FK-safe deletion.
+ *
+ * Valid roles: ADMIN, INSTRUCTOR, STUDENT.
+ * The legacy MANAGER spelling is still accepted as an alias for ADMIN.
+ *
+ * "FK-safe deletion" = when deleting a user, the service manually deletes all
+ * rows in other tables that reference this user (quiz answers, attempts,
+ * enrollments, attendance, certificates, submissions) BEFORE deleting the user.
+ * Without this, the database would reject the delete with a FK constraint error.
  */
 @Service
 @Transactional(readOnly = true)

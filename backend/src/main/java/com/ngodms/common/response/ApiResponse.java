@@ -6,20 +6,23 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 /**
- * The uniform envelope every REST endpoint returns: {success, message, data,
- * timestamp}. Clients therefore parse one response shape across the whole API, and
- * GlobalExceptionHandler reuses the same shape for error bodies.
+ * Every API endpoint returns this exact shape:
+ *   { "success": true/false, "message": "...", "data": {...}, "timestamp": "..." }
  *
- * @param <T> payload type carried in "data"; Void for operations returning nothing
+ * This means the frontend always knows what to expect — one format for success,
+ * one format for errors. No surprises.
+ *
+ * <T> is a generic type — it means "data can be anything": a User, a List of Courses, etc.
+ * When there is nothing to return, we use Void (which serialises to null).
  */
 @Getter
 @Setter
 public class ApiResponse<T> {
 
-    private boolean success;
-    private String message;
-    private T data;
-    private LocalDateTime timestamp;
+    private boolean success;   // true = all good, false = something went wrong
+    private String message;    // human-readable outcome, e.g. "Course created"
+    private T data;            // the actual payload (could be null on errors)
+    private LocalDateTime timestamp;  // when the response was produced
 
     public ApiResponse() {
         this.timestamp = LocalDateTime.now();
@@ -32,22 +35,22 @@ public class ApiResponse<T> {
         this.timestamp = LocalDateTime.now();
     }
 
-    /** Success with a caller-provided, human-readable message. */
+    // Use when the operation succeeded and you want a custom message.
     public static <T> ApiResponse<T> success(String message, T data) {
         return new ApiResponse<>(true, message, data);
     }
 
-    /** Success with the conventional default message "Operation successful". */
+    // Use when the operation succeeded and the default "Operation successful" message is fine.
     public static <T> ApiResponse<T> success(T data) {
         return new ApiResponse<>(true, "Operation successful", data);
     }
 
-    /** Failure body: success=false, no data, message explains what went wrong. */
+    // Use when something went wrong — sets success=false and returns no data.
     public static <T> ApiResponse<T> error(String message) {
         return new ApiResponse<>(false, message, null);
     }
 
-    /** Failure body carrying structured details (e.g., field -> validation error). */
+    // Use when @Valid validation fails — data contains a map of field → error message.
     public static <T> ApiResponse<T> validationError(String message, T details) {
         return new ApiResponse<>(false, message, details);
     }

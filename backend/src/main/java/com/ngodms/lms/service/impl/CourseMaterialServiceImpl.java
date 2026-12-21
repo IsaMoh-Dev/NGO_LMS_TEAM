@@ -28,8 +28,20 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Material records plus direct file handling: type whitelisting, UUID-named storage
- * via MaterialStorageService, and enrollment-gated downloads for learners.
+ * Handles material records and file upload/download.
+ *
+ * Two types of material:
+ *   1. URL-only: staff provides an external link (YouTube, Drive, etc.)
+ *      → stored in fileUrl, storedFileName is null
+ *
+ *   2. File upload: staff uploads a file through the /upload endpoint
+ *      → file is saved to disk under a UUID name (e.g. "a3f7-...pdf")
+ *      → storedFileName = the UUID filename (used to find the file later)
+ *      → fileUrl = "/api/lms/materials/files/{id}" (the download endpoint)
+ *
+ * Download security:
+ *   - Staff can always download
+ *   - Students can only download if they are enrolled in the material's course
  */
 @Service
 @RequiredArgsConstructor

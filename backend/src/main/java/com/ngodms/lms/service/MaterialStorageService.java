@@ -17,9 +17,20 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Stores uploaded course-material files under a configured directory and loads them
- * back by server-generated name. Original filenames are never used for storage, so
- * uploads cannot overwrite each other or escape the storage root.
+ * Saves and loads uploaded course material files from the local disk.
+ *
+ * Security measures:
+ *   - Files are stored with UUID names (e.g. "a3f7-...pdf") not the original filename.
+ *     This prevents one upload from overwriting another.
+ *   - Path traversal protection: load() checks the resolved path starts inside the
+ *     configured root directory, so "../etc/passwd" attacks are blocked.
+ *   - Only specific file extensions are allowed (pdf, docx, mp4, etc.)
+ *
+ * Configuration: set app.upload.dir in application.properties (or UPLOAD_DIR env var).
+ * Default: ./uploads (relative to where the app runs).
+ *
+ * Production note: local disk storage does not survive container restarts.
+ * Replace with S3 or similar for production deployments.
  */
 @Service
 public class MaterialStorageService {

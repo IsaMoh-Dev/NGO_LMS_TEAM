@@ -11,11 +11,17 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 
 /**
- * Nightly maintenance job that removes expired password-reset tokens.
+ * Nightly cleanup job for expired password-reset tokens.
  *
- * Without this, every call to POST /api/auth/forgot-password adds a row to the
- * password_reset_tokens table, and rows past their 15-minute TTL are never deleted.
- * This job runs once per day at midnight and removes any token expired over an hour ago.
+ * Without this:
+ *   Every call to POST /api/auth/forgot-password creates a row in password_reset_tokens.
+ *   Old expired rows never get cleaned up — the table grows forever.
+ *
+ * With this:
+ *   At midnight every day, any token expired more than 1 hour ago is deleted.
+ *   The 1-hour buffer avoids removing tokens that might still be in delivery.
+ *
+ * @EnableScheduling in BackendApplication activates the cron scheduler.
  */
 @Service
 @RequiredArgsConstructor

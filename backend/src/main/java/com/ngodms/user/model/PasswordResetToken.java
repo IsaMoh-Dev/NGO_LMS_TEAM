@@ -14,27 +14,36 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 /**
- * Short-lived 6-digit reset code issued by POST /api/auth/forgot-password and
- * consumed once by POST /api/auth/reset-password. Codes expire after 15 minutes
- * and are marked used on first consumption so they cannot be replayed.
+ * Stores a temporary 6-digit code for the forgot-password flow.
+ *
+ * Flow:
+ *   1. User calls POST /api/auth/forgot-password → a row is saved here
+ *   2. User receives the code (email/SMS in production, server log in dev)
+ *   3. User calls POST /api/auth/reset-password with the code → password is changed,
+ *      row is marked used=true so the code cannot be used again
+ *
+ * Rows expire after 15 minutes. A nightly cleanup job removes old rows.
  */
 @Entity
 @Table(name = "password_reset_tokens")
-@Getter
-@Setter
+@Getter @Setter
 @NoArgsConstructor
 public class PasswordResetToken extends BaseEntity {
 
+    // Which user requested the reset
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    // The 6-digit code sent to the user, e.g. "483921"
     @Column(nullable = false, length = 10)
     private String code;
 
+    // When the code becomes invalid (15 minutes after creation)
     @Column(name = "expires_at", nullable = false)
     private LocalDateTime expiresAt;
 
+    // Flipped to true after the code is consumed — prevents replay attacks
     @Column(nullable = false)
     private boolean used = false;
 }

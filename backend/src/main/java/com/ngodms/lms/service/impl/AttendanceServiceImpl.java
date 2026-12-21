@@ -23,15 +23,21 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Attendance recording: upserts one record per learner/course/session date from a
- * whitelisted status set, verifies enrollment before recording, and computes
- * course-level attendance rates.
+ * Records and reads attendance for course sessions.
+ *
+ * Key behaviour — UPSERT (update-or-insert):
+ *   If an attendance row for this student/course/date already exists, it is updated.
+ *   If it doesn't exist, a new row is created.
+ *   This means calling markAttendance twice just updates the status — no duplicates.
+ *
+ * Enrollment check: you can only mark attendance for a student who is enrolled.
  */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class AttendanceServiceImpl implements AttendanceService {
 
+    // Only these four values are valid — anything else is rejected with 400
     private static final Set<String> ALLOWED_STATUSES = Set.of("PRESENT", "ABSENT", "LATE", "EXCUSED");
 
     private final AttendanceRepository attendanceRepository;

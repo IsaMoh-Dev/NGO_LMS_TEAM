@@ -22,14 +22,20 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Enrollment lifecycle: enroll (with drop-reactivation), status transitions with a
- * strict whitelist, and soft-delete unenrollment that preserves history.
+ * Handles enrollment, status transitions, and soft-delete unenrollment.
+ *
+ * Key rule — the unique constraint (course + student):
+ *   Each student can only have ONE row per course ever.
+ *   "Drop" sets status=DROPPED (not delete).
+ *   "Re-enroll" reactivates the same row (not a new one).
+ *   This keeps history and prevents duplicate rows.
  */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class CourseEnrollmentServiceImpl implements CourseEnrollmentService {
 
+    // Only these statuses are accepted — prevents garbage values in the DB
     private static final Set<String> ALLOWED_STATUSES = Set.of("ENROLLED", "COMPLETED", "DROPPED");
 
     private final CourseEnrollmentRepository enrollmentRepository;

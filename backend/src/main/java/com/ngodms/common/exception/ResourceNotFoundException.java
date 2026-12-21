@@ -1,9 +1,10 @@
 package com.ngodms.common.exception;
 
 /**
- * Signals that an entity addressed by id (or serial number) does not exist.
- * GlobalExceptionHandler translates it into HTTP 404 inside the ApiResponse
- * envelope.
+ * Thrown when a record the client asked for does not exist.
+ * Example: GET /api/lms/courses/999 and there is no course with id 999.
+ *
+ * GlobalExceptionHandler catches this and returns HTTP 404.
  */
 public class ResourceNotFoundException extends RuntimeException {
 
@@ -11,7 +12,7 @@ public class ResourceNotFoundException extends RuntimeException {
         super(message);
     }
 
-    /** Convenience for the common "RESOURCE not found with id: N" message. */
+    // Convenience constructor — builds the message "Course not found with id: 42"
     public ResourceNotFoundException(String resource, Long id) {
         super(resource + " not found with id: " + id);
     }

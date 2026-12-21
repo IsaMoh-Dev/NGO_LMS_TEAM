@@ -36,9 +36,19 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Catalog operations for courses: paged listing with grouped child counts,
- * duplicate-title prevention per instructor, status whitelisting, and FK-safe
- * cascade deletion of every dependent row type.
+ * Handles course catalog CRUD, search, and cascade deletion.
+ *
+ * "Cascade delete" means: when you delete a course, everything under it is also deleted:
+ *   course → quizzes → questions → options
+ *                   → attempts → answers
+ *         → materials
+ *         → enrollments
+ *         → attendance records
+ *         → certificates
+ *         → assignments → submissions
+ *
+ * This must be done manually in the right order to avoid FK (foreign key) violations.
+ * The database would reject deleting a course if quizzes still reference it.
  */
 @Service
 @RequiredArgsConstructor

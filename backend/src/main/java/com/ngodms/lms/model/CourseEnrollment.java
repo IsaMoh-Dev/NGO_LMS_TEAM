@@ -16,9 +16,17 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 /**
- * One learner's seat in one course. The (course, learner) pair is unique, so a drop
- * is stored as status DROPPED and re-enrollment reactivates the same row rather
- * than inserting a second one.
+ * Maps to the "course_enrollments" table.
+ * Records that a specific student is (or was) enrolled in a specific course.
+ *
+ * Status values:
+ *   ENROLLED   → currently enrolled and learning
+ *   COMPLETED  → finished the course (completionDate is set)
+ *   DROPPED    → student left the course (soft delete — row is kept for history)
+ *
+ * Important: The unique constraint (course + student) means one row per pair.
+ * When a student drops and re-enrolls, the SAME ROW is reactivated (not a new one).
+ * This prevents duplicate rows for the same person in the same course.
  */
 @Entity
 @Table(
@@ -28,8 +36,7 @@ import java.time.LocalDate;
                 columnNames = {"course_id", "user_id"}
         )
 )
-@Getter
-@Setter
+@Getter @Setter
 @NoArgsConstructor
 public class CourseEnrollment extends BaseEntity {
 
@@ -41,12 +48,15 @@ public class CourseEnrollment extends BaseEntity {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    // The date when the student enrolled
     @Column(name = "enrollment_date")
     private LocalDate enrollmentDate;
 
+    // ENROLLED by default; moves to COMPLETED or DROPPED
     @Column(nullable = false, length = 30)
     private String status = "ENROLLED";
 
+    // Set when the status changes to COMPLETED; null otherwise
     @Column(name = "completion_date")
     private LocalDate completionDate;
 }

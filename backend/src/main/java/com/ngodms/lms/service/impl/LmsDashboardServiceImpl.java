@@ -27,9 +27,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Dashboard aggregation for staff: catalog counts, role totals, certificate count,
- * attendance rate, completion rate and quiz pass rate, plus the three most recent
- * submitted attempts as the activity stream.
+ * Aggregates statistics across the entire LMS for the staff dashboard.
+ *
+ * Performance note: some queries load all quizzes/attempts into memory.
+ * This is fine for small datasets but would need pagination for large ones.
+ *
+ * The dashboard returns:
+ *   - Course, student, instructor, material, quiz, assignment counts
+ *   - attendanceRate: % of PRESENT + LATE sessions across all courses
+ *   - averageCompletionRate: % of enrollments in COMPLETED status
+ *   - assessmentPassRate: % of submitted quiz attempts that reached passingMarks
+ *   - recentActivities: last 3 submitted quiz attempts
  */
 @Service
 @RequiredArgsConstructor

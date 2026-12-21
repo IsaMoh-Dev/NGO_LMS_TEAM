@@ -14,17 +14,21 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 /**
- * An assessable unit attached to a course: marks, passing threshold, optional time
- * limit and retake policy. Questions and options are stored separately and are
- * replaced wholesale when a quiz update supplies a question set.
+ * Maps to the "quizzes" table.
+ * A quiz belongs to one course and can have many questions (stored in QuizQuestion).
+ *
+ * When a student attempts the quiz:
+ *   - A QuizAttempt row is created (status = IN_PROGRESS)
+ *   - Each selected answer is saved in QuizAttemptAnswer
+ *   - On submit, the score is calculated and the attempt becomes SUBMITTED
  */
 @Entity
 @Table(name = "quizzes")
-@Getter
-@Setter
+@Getter @Setter
 @NoArgsConstructor
 public class Quiz extends BaseEntity {
 
+    // The course this quiz is part of
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
@@ -35,23 +39,24 @@ public class Quiz extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    // e.g. 10.00 — the maximum score a student can get
     @Column(name = "total_marks", nullable = false, precision = 8, scale = 2)
     private BigDecimal totalMarks;
 
+    // e.g. 6.00 — the minimum score needed to pass (defaults to 60% of totalMarks)
     @Column(name = "passing_marks", nullable = false, precision = 8, scale = 2)
     private BigDecimal passingMarks;
 
+    // How many minutes the student has to finish — null means unlimited time
     @Column(name = "duration_minutes")
     private Integer durationMinutes;
 
-    /**
-     * Whether a student may start a new attempt after submitting an earlier one.
-     * Nullable on purpose so schema evolution via ddl-auto=update cannot break
-     * existing rows; null is treated as "retakes not allowed".
-     */
+    // Can the student attempt the quiz again after submitting?
+    // null is treated as false (no retakes allowed)
     @Column(name = "retakes_allowed")
     private Boolean retakesAllowed;
 
+    // Free label: "QUIZ", "EXAM", etc.
     @Column(nullable = false, length = 30)
     private String type = "QUIZ";
 }

@@ -14,17 +14,26 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 /**
- * A resource attached to a course: either metadata for an external URL or a record
- * for a server-stored upload. Uploaded files are keyed by storedFileName (the UUID
- * name on disk); fileUrl points at the download endpoint for the client.
+ * Maps to the "course_materials" table.
+ * Represents a resource (PDF, video, link, etc.) attached to a course.
+ *
+ * Two types of material:
+ *   1. URL-only: fileUrl points to an external link (YouTube, Google Drive, etc.)
+ *      In this case storedFileName is null.
+ *
+ *   2. Uploaded file: the file is stored on the server under a UUID filename.
+ *      storedFileName holds that UUID (e.g. "a3f7-...pdf").
+ *      fileUrl points to the download endpoint: /api/lms/materials/files/{id}
+ *
+ * Students can only download files if they are enrolled in the material's course.
  */
 @Entity
 @Table(name = "course_materials")
-@Getter
-@Setter
+@Getter @Setter
 @NoArgsConstructor
 public class CourseMaterial extends BaseEntity {
 
+    // The course this material belongs to
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
@@ -35,16 +44,17 @@ public class CourseMaterial extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    // For uploads: "/api/lms/materials/files/42"
+    // For external links: "https://youtube.com/..."
     @Column(name = "file_url", nullable = false, length = 500)
     private String fileUrl;
 
-    /**
-     * UUID filename on disk (e.g. "a3f7...pdf"). Null for URL-only materials.
-     * Used by loadMaterialFile() to find the actual file — not the integer id.
-     */
+    // The UUID filename on disk (e.g. "a3f7-be91-...pdf") — null for URL-only materials.
+    // This is what MaterialStorageService uses to find the physical file.
     @Column(name = "stored_file_name", length = 255)
     private String storedFileName;
 
+    // VIDEO, AUDIO, PDF, DOCUMENT, PRESENTATION, LINK, IMAGE, OTHER
     @Column(name = "material_type", length = 50)
     private String materialType;
 

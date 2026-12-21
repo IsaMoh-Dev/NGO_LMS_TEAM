@@ -10,36 +10,39 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Application account. Email is the unique login name, password stores only the
- * BCrypt hash, and role holds ADMIN / INSTRUCTOR / STUDENT (legacy spellings may
- * still exist in older rows and are canonicalized when authorities are minted).
+ * Maps to the "users" database table.
+ * One row = one account in the system.
+ *
+ * Roles: ADMIN (full access), INSTRUCTOR (create courses/quizzes), STUDENT (learn)
+ * Email is the login name and must be unique across all accounts.
  */
-@Entity
+@Entity          // Hibernate will manage this class as a database table
 @Table(name = "users")
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-public class User extends BaseEntity {
+@Getter @Setter
+@NoArgsConstructor @AllArgsConstructor
+public class User extends BaseEntity {  // inherits id, createdAt, updatedAt
 
     @Column(name = "full_name", nullable = false, length = 150)
     private String fullName;
 
-    /** Unique login identifier; compared case-insensitively via lower-cased storage. */
+    // The login email — unique index enforced by the DB.
+    // Always stored lowercase so "User@NGO.org" == "user@ngo.org".
     @Column(unique = true, nullable = false, length = 150)
     private String email;
 
-    /** BCrypt hash only — never a plain-text password. */
+    // NEVER stored as plain text — always a BCrypt hash like "$2a$10$..."
     @Column(nullable = false)
     private String password;
 
     @Column(name = "phone_number", length = 20)
     private String phoneNumber;
 
+    // ADMIN / INSTRUCTOR / STUDENT
     @Column(nullable = false, length = 50)
     private String role;
 
-    /** False blocks login immediately and, thanks to the principal guard, existing tokens too. */
+    // Setting this to false immediately blocks login.
+    // JwtAuthFilter also checks this on every request via UserDetailsServiceImpl.
     @Column(nullable = false)
     private Boolean active = true;
 }

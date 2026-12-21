@@ -30,8 +30,17 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Assignment lifecycle and submission grading. Staff create/update/grade
- * assignments; enrolled students submit and view their own result.
+ * Handles assignment CRUD and submission grading.
+ *
+ * Student submission rules:
+ *   - Assignment must be OPEN (not CLOSED or ARCHIVED)
+ *   - Current time must be before the due date (if set)
+ *   - At least submissionText or fileUrl must be provided
+ *   - Re-submission updates the SAME row (not a new row)
+ *
+ * Staff grading rules:
+ *   - Score must not exceed assignment.maxScore
+ *   - Grading moves the submission status from SUBMITTED → GRADED
  */
 @Service
 @RequiredArgsConstructor
