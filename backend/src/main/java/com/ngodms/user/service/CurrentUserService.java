@@ -37,4 +37,19 @@ public class CurrentUserService {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new AccessDeniedException("Authenticated account no longer exists."));
     }
+
+    /**
+     * Throws AccessDeniedException if the current caller is a student and their
+     * account id does not match targetUserId. Used by controllers that expose
+     * per-user data to prevent students reading other learners' records.
+     */
+    public void requireOwnAccountOrStaff(Long targetUserId, String resourceName) {
+        if (SecurityUtils.isStudent()) {
+            User current = requireCurrentUser();
+            if (!current.getId().equals(targetUserId)) {
+                throw new AccessDeniedException(
+                        "Students can only access their own " + resourceName + ".");
+            }
+        }
+    }
 }

@@ -6,13 +6,11 @@ import com.ngodms.lms.controller.docs.CourseEnrollmentControllerDocs;
 import com.ngodms.lms.dto.request.EnrollmentRequest;
 import com.ngodms.lms.dto.response.EnrollmentResponse;
 import com.ngodms.lms.service.interfaces.CourseEnrollmentService;
-import com.ngodms.user.model.User;
 import com.ngodms.user.service.CurrentUserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,14 +44,14 @@ public class CourseEnrollmentController implements CourseEnrollmentControllerDoc
 
     @GetMapping("/user/{userId}")
     public ResponseEntity<ApiResponse<List<EnrollmentResponse>>> getByUser(@PathVariable Long userId) {
-        if (SecurityUtils.isStudent()) requireOwnAccount(userId);
+        currentUserService.requireOwnAccountOrStaff(userId, "enrollments");
         return ResponseEntity.ok(ApiResponse.success(enrollmentService.getEnrollmentsByUser(userId)));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<EnrollmentResponse>> getById(@PathVariable Long id) {
         EnrollmentResponse enrollment = enrollmentService.getEnrollmentById(id);
-        if (SecurityUtils.isStudent()) requireOwnAccount(enrollment.getUserId());
+        currentUserService.requireOwnAccountOrStaff(enrollment.getUserId(), "enrollments");
         return ResponseEntity.ok(ApiResponse.success(enrollment));
     }
 
@@ -78,17 +76,9 @@ public class CourseEnrollmentController implements CourseEnrollmentControllerDoc
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> unenroll(@PathVariable Long id) {
-        if (SecurityUtils.isStudent()) {
-            requireOwnAccount(enrollmentService.getEnrollmentById(id).getUserId());
-        }
+        currentUserService.requireOwnAccountOrStaff(
+                enrollmentService.getEnrollmentById(id).getUserId(), "enrollments");
         enrollmentService.unenroll(id);
         return ResponseEntity.ok(ApiResponse.success("User unenrolled", null));
-    }
-
-    private void requireOwnAccount(Long targetUserId) {
-        User current = currentUserService.requireCurrentUser();
-        if (!current.getId().equals(targetUserId)) {
-            throw new AccessDeniedException("Students can only access their own enrollments.");
-        }
     }
 }

@@ -17,8 +17,6 @@ public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
 
     Page<Assignment> findByCourseId(Long courseId, Pageable pageable);
 
-    long countByCourseId(Long courseId);
-
     @Modifying
     void deleteByCourseId(Long courseId);
 }

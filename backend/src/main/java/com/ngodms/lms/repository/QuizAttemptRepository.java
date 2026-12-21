@@ -17,7 +17,6 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> 
     List<QuizAttempt> findByQuizId(Long quizId);
     List<QuizAttempt> findByUserId(Long userId);
     List<QuizAttempt> findByQuizIdAndUserId(Long quizId, Long userId);
-    List<QuizAttempt> findByQuizIdAndStatus(Long quizId, String status);
 
     @Modifying
     void deleteByQuizId(Long quizId);

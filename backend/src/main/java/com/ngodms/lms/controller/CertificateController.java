@@ -1,7 +1,6 @@
 package com.ngodms.lms.controller;
 
 import com.ngodms.common.response.ApiResponse;
-import com.ngodms.config.SecurityUtils;
 import com.ngodms.lms.controller.docs.CertificateControllerDocs;
 import com.ngodms.lms.dto.request.CertificateRequest;
 import com.ngodms.lms.dto.response.CertificateResponse;
@@ -12,7 +11,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -62,7 +60,7 @@ public class CertificateController implements CertificateControllerDocs {
     @GetMapping("/user/{userId}")
     public ResponseEntity<ApiResponse<List<CertificateResponse>>> getByUser(
             @PathVariable Long userId) {
-        if (SecurityUtils.isStudent()) requireOwnAccount(userId);
+        currentUserService.requireOwnAccountOrStaff(userId, "certificates");
         return ResponseEntity.ok(ApiResponse.success(
                 certificateService.getCertificatesByUser(userId)));
     }
@@ -72,12 +70,5 @@ public class CertificateController implements CertificateControllerDocs {
         User current = currentUserService.requireCurrentUser();
         return ResponseEntity.ok(ApiResponse.success(
                 certificateService.getCertificatesByUser(current.getId())));
-    }
-
-    private void requireOwnAccount(Long targetUserId) {
-        User current = currentUserService.requireCurrentUser();
-        if (!current.getId().equals(targetUserId)) {
-            throw new AccessDeniedException("Students can only view their own certificates.");
-        }
     }
 }
