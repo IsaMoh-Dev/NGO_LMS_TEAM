@@ -6,6 +6,7 @@ import com.ngodms.common.exception.ResourceNotFoundException;
 import com.ngodms.lms.dto.request.CourseRequest;
 import com.ngodms.lms.dto.response.CourseResponse;
 import com.ngodms.lms.model.Course;
+import com.ngodms.lms.model.DiscussionThread;
 import com.ngodms.lms.model.Quiz;
 import com.ngodms.lms.model.QuizQuestion;
 import com.ngodms.lms.repository.AttendanceRepository;
@@ -15,6 +16,8 @@ import com.ngodms.lms.repository.CourseMaterialRepository;
 import com.ngodms.lms.repository.CourseRepository;
 import com.ngodms.lms.repository.AssignmentRepository;
 import com.ngodms.lms.repository.AssignmentSubmissionRepository;
+import com.ngodms.lms.repository.DiscussionPostRepository;
+import com.ngodms.lms.repository.DiscussionThreadRepository;
 import com.ngodms.lms.repository.QuizAttemptAnswerRepository;
 import com.ngodms.lms.repository.QuizAttemptRepository;
 import com.ngodms.lms.repository.QuizOptionRepository;
@@ -70,6 +73,8 @@ public class CourseServiceImpl implements CourseService {
     private final CertificateRepository certificateRepository;
     private final AssignmentRepository assignmentRepository;
     private final AssignmentSubmissionRepository assignmentSubmissionRepository;
+    private final DiscussionPostRepository discussionPostRepository;
+    private final DiscussionThreadRepository discussionThreadRepository;
 
     @Override
     public PagedResponse<CourseResponse> getAllCourses(Pageable pageable) {
@@ -140,7 +145,7 @@ public class CourseServiceImpl implements CourseService {
 
         // Delete dependent rows first so no FK constraint is violated:
         // answers -> attempts -> options/questions -> quizzes -> materials/enrollments ->
-        // attendance/certificates -> course.
+        // attendance/certificates -> assignments -> discussion posts/threads -> course.
         for (Quiz quiz : quizRepository.findByCourseId(id)) {
             answerRepository.deleteByQuizId(quiz.getId());
             attemptRepository.deleteByQuizId(quiz.getId());
@@ -156,6 +161,13 @@ public class CourseServiceImpl implements CourseService {
         certificateRepository.deleteByCourseId(id);
         assignmentSubmissionRepository.deleteByCourseId(id);
         assignmentRepository.deleteByCourseId(id);
+        // Delete discussion posts before threads (children before parents).
+        List<Long> threadIds = discussionThreadRepository.findByCourseId(id)
+                .stream().map(t -> t.getId()).toList();
+        if (!threadIds.isEmpty()) {
+            discussionPostRepository.deleteByThreadIdIn(threadIds);
+        }
+        discussionThreadRepository.deleteByCourseId(id);
         courseRepository.delete(course);
     }
 

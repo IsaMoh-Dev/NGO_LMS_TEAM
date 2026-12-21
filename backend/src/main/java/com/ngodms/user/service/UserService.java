@@ -8,6 +8,8 @@ import com.ngodms.lms.repository.CertificateRepository;
 import com.ngodms.lms.repository.CourseEnrollmentRepository;
 import com.ngodms.lms.repository.CourseRepository;
 import com.ngodms.lms.repository.AssignmentSubmissionRepository;
+import com.ngodms.lms.repository.DiscussionPostRepository;
+import com.ngodms.lms.repository.DiscussionThreadRepository;
 import com.ngodms.lms.repository.QuizAttemptAnswerRepository;
 import com.ngodms.lms.repository.QuizAttemptRepository;
 import com.ngodms.user.dto.UserRequest;
@@ -51,6 +53,8 @@ public class UserService {
     private final AttendanceRepository attendanceRepository;
     private final CertificateRepository certificateRepository;
     private final AssignmentSubmissionRepository assignmentSubmissionRepository;
+    private final DiscussionPostRepository discussionPostRepository;
+    private final DiscussionThreadRepository discussionThreadRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UserService(UserRepository userRepository,
@@ -61,6 +65,8 @@ public class UserService {
                        AttendanceRepository attendanceRepository,
                        CertificateRepository certificateRepository,
                        AssignmentSubmissionRepository assignmentSubmissionRepository,
+                       DiscussionPostRepository discussionPostRepository,
+                       DiscussionThreadRepository discussionThreadRepository,
                        PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.courseRepository = courseRepository;
@@ -70,6 +76,8 @@ public class UserService {
         this.attendanceRepository = attendanceRepository;
         this.certificateRepository = certificateRepository;
         this.assignmentSubmissionRepository = assignmentSubmissionRepository;
+        this.discussionPostRepository = discussionPostRepository;
+        this.discussionThreadRepository = discussionThreadRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -189,6 +197,9 @@ public class UserService {
         attendanceRepository.deleteByUserId(id);
         certificateRepository.deleteByUserId(id);
         assignmentSubmissionRepository.deleteByUserId(id);
+        // Remove posts the user authored, then threads they started.
+        discussionPostRepository.deleteByAuthorId(id);
+        discussionThreadRepository.deleteByCreatedById(id);
         courseRepository.findByInstructorId(id).forEach(course -> course.setInstructor(null));
 
         userRepository.delete(user);

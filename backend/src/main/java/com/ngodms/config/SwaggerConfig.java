@@ -77,7 +77,8 @@ public class SwaggerConfig {
                 tag("Assignments",       "Assignments, student submissions and grading."),
                 tag("Attendance",        "Session attendance records and rates."),
                 tag("Certificates",      "Issue and publicly verify completion certificates."),
-                tag("Dashboard",         "Aggregated stats for ADMIN and INSTRUCTOR.")
+                tag("Dashboard",         "Aggregated stats for ADMIN and INSTRUCTOR."),
+                tag("Discussions",       "Course and assignment discussion threads and posts.")
         );
     }
 

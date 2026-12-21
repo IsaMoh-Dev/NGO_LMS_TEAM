@@ -12,6 +12,8 @@ import com.ngodms.lms.model.Assignment;
 import com.ngodms.lms.model.AssignmentSubmission;
 import com.ngodms.lms.repository.AssignmentRepository;
 import com.ngodms.lms.repository.AssignmentSubmissionRepository;
+import com.ngodms.lms.repository.DiscussionPostRepository;
+import com.ngodms.lms.repository.DiscussionThreadRepository;
 import com.ngodms.lms.service.interfaces.AssignmentService;
 import com.ngodms.lms.service.interfaces.CourseService;
 import com.ngodms.user.model.User;
@@ -51,6 +53,8 @@ public class AssignmentServiceImpl implements AssignmentService {
 
     private final AssignmentRepository assignmentRepository;
     private final AssignmentSubmissionRepository submissionRepository;
+    private final DiscussionPostRepository discussionPostRepository;
+    private final DiscussionThreadRepository discussionThreadRepository;
     private final CourseService courseService;
     private final UserRepository userRepository;
 
@@ -96,6 +100,13 @@ public class AssignmentServiceImpl implements AssignmentService {
     public void deleteAssignment(Long id) {
         findOrThrow(id);
         submissionRepository.deleteByAssignmentId(id);
+        // Delete discussion posts before threads (FK order: children first).
+        List<Long> threadIds = discussionThreadRepository.findByAssignmentId(id)
+                .stream().map(t -> t.getId()).toList();
+        if (!threadIds.isEmpty()) {
+            discussionPostRepository.deleteByThreadIdIn(threadIds);
+        }
+        discussionThreadRepository.deleteByAssignmentId(id);
         assignmentRepository.deleteById(id);
     }
 
