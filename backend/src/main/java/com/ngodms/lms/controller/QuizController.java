@@ -42,7 +42,7 @@ import java.util.Set;
 public class QuizController implements QuizControllerDocs {
 
     private static final Set<String> SORTABLE_PROPERTIES =
-            Set.of("id", "title", "type", "createdA\nt", "updatedAt");
+            Set.of("id", "title", "type", "createdAt", "updatedAt");
     private final QuizService quizService;
     private final CurrentUserService currentUserService;
 

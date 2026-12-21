@@ -134,34 +134,36 @@ public class AuthService {
     }
 
     /**
-     * Issues a 6-digit reset code valid for 15 minutes. Any previous tokens for the
-     * account are discarded first. Unknown emails receive the same response as known
-     * ones — no account enumeration possible.
+     * Issues a 6-digit reset code valid for 15 minutes. Any previous tokens for
+     * the account are discarded first. Unknown emails are silently ignored so
+     * registered emails cannot be enumerated.
      *
-     * In production deliver the code by email/SMS. For now it is returned in the
-     * API response so the flow can be tested without an email server.
+     * TODO: deliver the code by email/SMS. The code is currently only logged
+     * server-side — it is NOT returned in the API response.
      */
     @Transactional
-    public String forgotPassword(ForgotPasswordRequest request) {
+    public void forgotPassword(ForgotPasswordRequest request) {
         String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
         User[] holder = new User[1];
         userRepository.findByEmail(email).ifPresent(u -> holder[0] = u);
 
-        if (holder[0] == null) {
-            // Unknown email — return a dummy message, nothing stored
-            return null;
-        }
+        // Unknown email — do nothing, return same response (no enumeration).
+        if (holder[0] == null) return;
 
-        // Discard any old codes for this user before issuing a new one.
+        // Discard any old codes before issuing a new one.
         resetTokenRepository.deleteByUserId(holder[0].getId());
         String code = String.format("%06d", new SecureRandom().nextInt(1_000_000));
+
         PasswordResetToken token = new PasswordResetToken();
         token.setUser(holder[0]);
         token.setCode(code);
         token.setExpiresAt(LocalDateTime.now().plusMinutes(15));
         resetTokenRepository.save(token);
-        // TODO: replace with real email/SMS delivery
-        return code;
+
+        // TODO: send code via email/SMS instead of logging.
+        // This log line is ONLY for development — remove before production.
+        org.slf4j.LoggerFactory.getLogger(AuthService.class)
+                .info("[DEV ONLY] Password reset code for {}: {}", email, code);
     }
 
     /**

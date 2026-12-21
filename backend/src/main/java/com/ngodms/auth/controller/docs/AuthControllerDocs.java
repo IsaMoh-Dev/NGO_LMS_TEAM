@@ -34,9 +34,11 @@ public interface AuthControllerDocs {
     ResponseEntity<ApiResponse<AuthResponse>> refresh(@RequestBody RefreshTokenRequest request);
 
     @Operation(summary = "Request a password-reset code",
-            description = "6-digit code valid 15 minutes. Unknown emails receive a generic response.")
+            description = "Issues a 6-digit code valid 15 minutes. Unknown emails receive the "
+                    + "same response — no account enumeration. Code is delivered server-side only "
+                    + "(TODO: replace with email/SMS).")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Code issued")
-    ResponseEntity<ApiResponse<String>> forgotPassword(@RequestBody ForgotPasswordRequest request);
+    ResponseEntity<ApiResponse<Void>> forgotPassword(@RequestBody ForgotPasswordRequest request);
 
     @Operation(summary = "Set a new password using the reset code (single-use, 15-min TTL)")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Password reset")

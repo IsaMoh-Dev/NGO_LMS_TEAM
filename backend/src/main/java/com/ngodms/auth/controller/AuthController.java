@@ -55,11 +55,12 @@ public class AuthController implements AuthControllerDocs {
     }
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<ApiResponse<String>> forgotPassword(
+    public ResponseEntity<ApiResponse<Void>> forgotPassword(
             @Valid @RequestBody ForgotPasswordRequest request) {
-        String code = authService.forgotPassword(request);
+        authService.forgotPassword(request);
+        // Always the same message — known and unknown emails get identical responses.
         return ResponseEntity.ok(ApiResponse.success(
-                "If that email is registered you will receive a reset code.", code));
+                "If that email is registered, a reset code has been sent.", null));
     }
 
     @PostMapping("/reset-password")
