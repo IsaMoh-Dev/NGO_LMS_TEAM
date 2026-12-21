@@ -27,7 +27,7 @@ import java.util.List;
 /**
  * ENROLLMENTS controller — connects a student to a course.
  *
- * Study note: the security pattern here is "never trust the userId in the
+ * the security pattern here is "never trust the userId in the
  * request body". If a STUDENT calls enroll(), we overwrite the body's userId
  * with the id from their JWT, so they can only ever enroll themselves.
  * Staff keep full control and may enroll anyone.

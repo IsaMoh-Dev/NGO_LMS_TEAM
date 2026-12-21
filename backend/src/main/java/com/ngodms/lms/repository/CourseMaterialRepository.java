@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * MATERIAL repository.
  *
- * Study note: two finder shapes appear across this project — List<...> for
+ * two finder shapes appear across this project — List<...> for
  * small per-course collections (fine to load fully) and Page<...> for the
  * big catalog listing (must be paginated to stay fast).
  */

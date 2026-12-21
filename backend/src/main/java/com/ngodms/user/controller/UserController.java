@@ -28,7 +28,7 @@ import java.util.Set;
 /**
  * ADMIN-ONLY account management.
  *
- * Study note: @PreAuthorize on the class guards EVERY endpoint here —
+ * @PreAuthorize on the class guards EVERY endpoint here —
  * only ADMINs can create, edit or delete accounts. Students and
  * instructors use ProfileController (/api/users/me) instead.
  * Deleting a user is FK-safe: their enrollments, attempts, attendance,

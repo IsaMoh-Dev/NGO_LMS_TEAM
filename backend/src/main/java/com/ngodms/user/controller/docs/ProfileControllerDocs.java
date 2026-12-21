@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 
-/** Swagger docs for ProfileController. STUDY NOTE: interface holds ONLY the
+/** Swagger docs for ProfileController. interface holds ONLY the
  *  @Operation/@ApiResponse annotations; ProfileController implements it and
  *  springdoc reads them from the inherited methods, keeping business code
  *  clean. Tag + security scheme live in SwaggerConfig. */

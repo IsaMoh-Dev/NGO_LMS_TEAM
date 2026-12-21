@@ -35,7 +35,7 @@ import java.util.Set;
 /**
  * ASSIGNMENTS controller — homework plus submission grading.
  *
- * Study note: two different actors use this file.
+ * two different actors use this file.
  *   - Staff: create assignments and GRADE submissions (all @PreAuthorize'd).
  *   - Students: submit their own work and read their own submissions.
  * The student id for submit/"my-submission" always comes from the JWT via

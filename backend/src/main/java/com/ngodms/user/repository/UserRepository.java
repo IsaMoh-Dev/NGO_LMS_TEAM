@@ -12,7 +12,7 @@ import java.util.Optional;
 /**
  * USER repository (account data access).
  *
- * Study note: findByEmail is THE hot method — every login and every JWT
+ * findByEmail is THE hot method — every login and every JWT
  * request filters a user by email, so the users_email column has a unique
  * index (see User model). countByRole/findByRole back the dashboard and
  * the admin listing filters.

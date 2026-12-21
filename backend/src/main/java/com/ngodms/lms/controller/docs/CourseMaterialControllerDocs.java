@@ -16,7 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
-/** Swagger docs for CourseMaterialController. STUDY NOTE: interface holds ONLY the
+/** Swagger docs for CourseMaterialController. interface holds ONLY the
  *  @Operation/@ApiResponse annotations; the controller implements it and
  *  springdoc reads them from the inherited methods, keeping business code
  *  clean. Tag + security scheme live in SwaggerConfig. */

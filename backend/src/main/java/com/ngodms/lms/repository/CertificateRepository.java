@@ -11,7 +11,7 @@ import java.util.Optional;
 /**
  * CERTIFICATE repository.
  *
- * Study note: existsByCourseIdAndUserId enforces "one certificate per
+ * existsByCourseIdAndUserId enforces "one certificate per
  * student per course" together with the DB unique constraint — the service
  * checks first (friendly error), the database guarantees it (race-safe).
  */

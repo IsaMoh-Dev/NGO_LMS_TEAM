@@ -13,7 +13,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/** Swagger docs for AttendanceController. STUDY NOTE: interface holds ONLY the
+/** Swagger docs for AttendanceController. interface holds ONLY the
  *  @Operation/@ApiResponse annotations; the controller implements it and
  *  springdoc reads them from the inherited methods, keeping business code
  *  clean. Tag + security scheme live in SwaggerConfig. */

@@ -12,7 +12,7 @@ import java.util.Optional;
 /**
  * ENROLLMENT repository.
  *
- * Study note: the three-field finder matches the UNIQUE constraint
+ * the three-field finder matches the UNIQUE constraint
  * (course_id + user_id) in the database — it powers duplicate-enrollment
  * prevention and drop/reactivate logic in the service.
  *

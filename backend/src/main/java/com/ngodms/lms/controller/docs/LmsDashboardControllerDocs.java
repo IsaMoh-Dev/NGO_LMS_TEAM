@@ -5,7 +5,7 @@ import com.ngodms.lms.dto.response.DashboardResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
 
-/** Swagger docs for LmsDashboardController. STUDY NOTE: interface holds ONLY the
+/** Swagger docs for LmsDashboardController. interface holds ONLY the
  *  @Operation/@ApiResponse annotations; the controller implements it and
  *  springdoc reads them from the inherited methods, keeping business code
  *  clean. Tag + security scheme live in SwaggerConfig. */

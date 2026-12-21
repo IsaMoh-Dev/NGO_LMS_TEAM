@@ -28,7 +28,7 @@ import java.util.List;
 /**
  * DISCUSSIONS controller — course and assignment discussion boards.
  *
- * Study note: ALL authenticated roles (student, instructor, admin) can read
+ * ALL authenticated roles (student, instructor, admin) can read
  * threads and posts, and create new ones. Deletion is owner-or-staff only —
  * but that check is a DATA check (who created it?), not a role check, so it
  * lives in the service, not in @PreAuthorize.

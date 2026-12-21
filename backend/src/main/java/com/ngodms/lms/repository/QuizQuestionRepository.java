@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * QUIZ QUESTION repository.
  *
- * Study note: questions belong to exactly one quiz and are deleted with it.
+ * questions belong to exactly one quiz and are deleted with it.
  * The grouped countPerQuiz projection feeds quiz list responses without
  * loading any question rows (avoids the N+1 query problem).
  */

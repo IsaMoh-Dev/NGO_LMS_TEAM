@@ -13,7 +13,7 @@ import java.util.List;
  * QUIZ ATTEMPT ANSWER repository (each row = the option the student picked
  * for one question).
  *
- * Study note: because QuizAttemptAnswer itself has no direct column link to
+ * because QuizAttemptAnswer itself has no direct column link to
  * quiz or user, these deletes reach through relationships (answer ->
  * attempt -> quiz/user) with JPQL joins — derived method names cannot do that.
  * Answers are always deleted BEFORE their attempts (children before parents),

@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * AUTH controller — the login gate of the whole API.
  *
- * Study note: these endpoints are PUBLIC (whitelisted in SecurityConfig)
+ * these endpoints are PUBLIC (whitelisted in SecurityConfig)
  * because you must be able to login before you have a token.
  * Token lifetime flow: /login -> access token (short) + refresh token
  * (long). When the access token expires, /refresh swaps the refresh token

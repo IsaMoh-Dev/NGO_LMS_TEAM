@@ -12,7 +12,7 @@ import java.util.Optional;
 /**
  * PASSWORD-RESET token repository (temporary codes, not JWTs).
  *
- * Study note: findByCodeAndUsedFalse only returns codes that have NOT been
+ * findByCodeAndUsedFalse only returns codes that have NOT been
  * used yet — a reset code works exactly once. deleteByUserId wipes a user's
  * old codes before a new one is issued, so only the newest code is valid.
  * TokenCleanupService purges stale rows nightly.

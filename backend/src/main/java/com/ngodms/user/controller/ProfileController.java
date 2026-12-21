@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * SELF-SERVICE profile — "my account" for every logged-in role.
  *
- * Study note: there is no {id} in these URLs on purpose — the caller's
+ * there is no {id} in these URLs on purpose — the caller's
  * email comes from their JWT (SecurityUtils.currentEmail()), so a user
  * can only ever read/update THEIR OWN row. Compare with UserController,
  * where ADMINs manage anyone by id.

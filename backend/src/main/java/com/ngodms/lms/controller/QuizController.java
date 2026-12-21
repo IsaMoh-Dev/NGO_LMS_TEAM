@@ -35,7 +35,7 @@ import java.util.Set;
 /**
  * QUIZ controller — quizzes plus the student attempt flow.
  *
- * Study note: the trickiest security idea lives here — the ANSWER KEY leak.
+ * the trickiest security idea lives here — the ANSWER KEY leak.
  * Quiz responses contain which options are correct; students must NOT see that.
  * So getQuizById passes SecurityUtils.isStaff() and the service strips the
  * isCorrect flags for students. Attempts are also ownership-checked so a

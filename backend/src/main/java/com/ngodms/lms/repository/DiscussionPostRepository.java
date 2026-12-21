@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * DISCUSSION POST repository.
  *
- * Study note: deleteByThreadIdIn uses SQL "WHERE thread_id IN (...)" to bulk-delete
+ * deleteByThreadIdIn uses SQL "WHERE thread_id IN (...)" to bulk-delete
  * all posts for multiple threads in one query — far faster than looping and deleting
  * one thread's posts at a time. This is used in the course cascade delete.
  *

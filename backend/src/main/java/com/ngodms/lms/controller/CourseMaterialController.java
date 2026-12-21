@@ -34,7 +34,7 @@ import java.util.Set;
 /**
  * MATERIALS controller — learning content attached to a course.
  *
- * Study note: materials come in two flavours, handled by one controller:
+ * materials come in two flavours, handled by one controller:
  *   1) URL materials — just a link (YouTube, Drive) sent as JSON (create/update)
  *   2) Uploaded files — sent as multipart/form-data to /upload and stored on disk
  * The download endpoint streams the file back with a Content-Disposition header,

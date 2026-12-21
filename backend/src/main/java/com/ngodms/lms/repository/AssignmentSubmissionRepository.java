@@ -13,7 +13,7 @@ import java.util.Optional;
 /**
  * SUBMISSION repository (one row = one student's answer to one assignment).
  *
- * Study note: findByAssignmentIdAndStudentId backs the "resubmit updates
+ * findByAssignmentIdAndStudentId backs the "resubmit updates
  * instead of duplicating" rule — if a row exists for that pair, the
  * service overwrites its content and reverts the status to SUBMITTED.
  *

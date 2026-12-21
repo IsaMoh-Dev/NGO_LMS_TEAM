@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * DISCUSSION THREAD repository.
  *
- * Study note: findByCourseIdAndAssignmentIdIsNull returns threads that belong
+ * findByCourseIdAndAssignmentIdIsNull returns threads that belong
  * to a course but are NOT linked to any assignment (general course threads).
  * findByCourseIdAndAssignmentId returns threads for a specific assignment.
  *

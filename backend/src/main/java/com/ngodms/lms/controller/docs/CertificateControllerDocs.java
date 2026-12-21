@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 
-/** Swagger docs for CertificateController. STUDY NOTE: interface holds ONLY the
+/** Swagger docs for CertificateController. interface holds ONLY the
  *  @Operation/@ApiResponse annotations; the controller implements it and
  *  springdoc reads them from the inherited methods, keeping business code
  *  clean. Tag + security scheme live in SwaggerConfig. */

@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * QUIZ ATTEMPT repository (one row = one student sitting one quiz).
  *
- * Study note: the List-returning finder for quiz+user is deliberate:
+ * the List-returning finder for quiz+user is deliberate:
  * retake-enabled quizzes accumulate multiple attempts, so an Optional finder would
  * break on the second row.
  *

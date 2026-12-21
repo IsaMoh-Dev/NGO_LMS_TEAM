@@ -27,7 +27,7 @@ import java.util.Map;
 /**
  * ATTENDANCE controller — who came to which session, on which day.
  *
- * Study note: attendance follows an UPSERT pattern — marking the same
+ * attendance follows an UPSERT pattern — marking the same
  * student + course + date twice updates the status instead of creating a
  * second row, so one student/date pair is always unique.
  * Staff record attendance; students can only READ their own records.

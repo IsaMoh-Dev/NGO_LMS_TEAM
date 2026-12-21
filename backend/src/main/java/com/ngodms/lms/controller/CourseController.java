@@ -28,7 +28,7 @@ import java.util.Set;
 /**
  * COURSES controller — the "front door" of the LMS.
  *
- * Study note: a controller has ONE job — take the HTTP request, check WHO is
+ * a controller has ONE job — take the HTTP request, check WHO is
  * allowed to call it (@PreAuthorize), and hand the work to a service. All real
  * logic (rules, database) lives in CourseServiceImpl, never here.
  *

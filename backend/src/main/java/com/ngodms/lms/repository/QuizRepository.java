@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * QUIZ repository.
  *
- * Study note: long countByCourseId exists only for the DASHBOARD count —
+ * long countByCourseId exists only for the DASHBOARD count —
  * counting rows in SQL is far faster than loading quizzes into Java
  * and calling .size() on the list.
  */

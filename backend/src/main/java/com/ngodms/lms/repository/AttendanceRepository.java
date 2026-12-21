@@ -12,7 +12,7 @@ import java.util.Optional;
 /**
  * ATTENDANCE repository.
  *
- * Study note: the three-field finder mirrors the UNIQUE constraint
+ * the three-field finder mirrors the UNIQUE constraint
  * (course + user + session_date) — that is what makes the mark-attendance
  * UPSERT possible: first try to find the existing row, update it or insert.
  *

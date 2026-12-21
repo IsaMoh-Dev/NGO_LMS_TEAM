@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * CERTIFICATES controller — proof of course completion.
  *
- * Study note: every certificate carries a unique SERIAL NUMBER (e.g.
+ * every certificate carries a unique SERIAL NUMBER (e.g.
  * NGO-2026-000042). The /verify/{serial} endpoint is PUBLIC — anyone can
  * check a certificate is real without logging in, which is the whole point
  * of a certificate. Students can read only their own certificates.

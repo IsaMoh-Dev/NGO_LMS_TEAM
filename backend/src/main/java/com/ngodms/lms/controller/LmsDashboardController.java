@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * STAFF DASHBOARD controller — one endpoint returning all counts.
  *
- * Study note: @PreAuthorize on the CLASS applies to every method inside,
+ * @PreAuthorize on the CLASS applies to every method inside,
  * a shorter way to guard a read-only stats endpoint. The numbers themselves
  * are assembled in LmsDashboardServiceImpl.
  * Swagger docs live in LmsDashboardControllerDocs.

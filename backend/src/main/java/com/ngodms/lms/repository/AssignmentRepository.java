@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * ASSIGNMENT repository.
  *
- * Study note: a course delete removes its assignments, but BEFORE that the
+ * a course delete removes its assignments, but BEFORE that the
  * service deletes their submissions (deleteByCourseId below in the
  * submission repo) — otherwise orphan submissions break foreign keys.
  */

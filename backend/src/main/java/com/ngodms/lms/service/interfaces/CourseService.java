@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * COURSE service CONTRACT (what the course feature can do).
  *
- * Study note: every feature is split like this — the INTERFACE lists the
+ * every feature is split like this — the INTERFACE lists the
  * operations, the Impl class (CourseServiceImpl) holds the rules. Two wins:
  * controllers depend on the contract only, and tests can inject a fake impl.
  * The toResponse/toResponses helpers live here too because other services

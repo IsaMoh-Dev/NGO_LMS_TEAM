@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * COURSE repository (data access layer).
  *
- * Study note: Spring Data writes the SQL FOR you. findByStatus(...) becomes
+ * Spring Data writes the SQL FOR you. findByStatus(...) becomes
  * "SELECT * FROM course WHERE status = ?" just from the method NAME — no
  * query to write. Only countChildrenPerCourse needs a hand-written @Query.
  */
