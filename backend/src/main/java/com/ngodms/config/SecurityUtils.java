@@ -9,8 +9,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
  */
 public final class SecurityUtils {
 
-    // Roles that count as staff for permission decisions.
-    private static final String[] STAFF_ROLES = {"ADMIN", "MANAGER", "INSTRUCTOR"};
+    // Canonical staff roles. MANAGER is intentionally excluded: UserDetailsServiceImpl
+    // converts MANAGER → ADMIN at login time, so the authority is always ROLE_ADMIN.
+    // Including MANAGER here would check for ROLE_MANAGER which can never exist.
+    private static final String[] STAFF_ROLES = {"ADMIN", "INSTRUCTOR"};
 
     private SecurityUtils() {}
 
