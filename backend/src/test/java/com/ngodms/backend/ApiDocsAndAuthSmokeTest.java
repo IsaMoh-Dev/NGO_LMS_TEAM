@@ -64,7 +64,7 @@ class ApiDocsAndAuthSmokeTest {
 
         // Login as the bootstrapped admin (dev credentials from AdminBootstrap).
         String loginBody = """
-                {"email":"admin@ngo.local","password":"ChangeMe1!"}
+                {"email":"admin@ngo.local","password":"Admin*384#"}
                 """;
         MvcResult login = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

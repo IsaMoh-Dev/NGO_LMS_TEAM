@@ -26,7 +26,8 @@ public class AdminBootstrap implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(AdminBootstrap.class);
     private static final String DEFAULT_ADMIN_EMAIL    = "admin@ngo.local";
-    private static final String DEFAULT_ADMIN_PASSWORD = "ChangeMe1!";
+    // Must match the app.admin.password default in application.properties.
+    private static final String DEFAULT_ADMIN_PASSWORD = "Admin*384#";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
