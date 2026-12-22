@@ -4,6 +4,7 @@ import com.ngodms.common.response.ApiResponse;
 import com.ngodms.lms.dto.request.AttendanceRequest;
 import com.ngodms.lms.dto.response.AttendanceResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,6 +18,7 @@ import java.util.Map;
  *  @Operation/@ApiResponse annotations; the controller implements it and
  *  springdoc reads them from the inherited methods, keeping business code
  *  clean. Tag + security scheme live in SwaggerConfig. */
+@Tag(name = "Attendance")
 public interface AttendanceControllerDocs {
 
     @Operation(summary = "Mark or update attendance (staff only) — upsert per learner/course/session date")

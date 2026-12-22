@@ -10,6 +10,7 @@ import com.ngodms.auth.dto.RegisterRequest;
 import com.ngodms.auth.dto.ResetPasswordRequest;
 import com.ngodms.common.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
  *  springdoc reads the annotations from the inherited methods. That keeps
  *  endpoint descriptions out of the real business code. Tag + security
  *  scheme are defined once in SwaggerConfig. */
+@Tag(name = "Authentication")
 public interface AuthControllerDocs {
 
     @Operation(summary = "Sign in",

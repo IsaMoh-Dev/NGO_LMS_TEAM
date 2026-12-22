@@ -102,8 +102,19 @@ public class CourseMaterialServiceImpl implements CourseMaterialService {
 
         CourseMaterial material = new CourseMaterial();
         applyRequest(material, course, request);
+        CourseMaterialResponse saved = toResponse(materialRepository.save(material));
 
-        return toResponse(materialRepository.save(material));
+        // Notify all ENROLLED students — same as uploadMaterial.
+        enrollmentRepository.findByCourseId(request.getCourseId()).stream()
+                .filter(e -> "ENROLLED".equals(e.getStatus()))
+                .forEach(e -> notificationService.create(
+                        e.getUser().getId(),
+                        "MATERIAL_UPLOADED",
+                        "New material in: " + course.getTitle(),
+                        "\"" + material.getTitle() + "\" has been added to " + course.getTitle() + ".",
+                        "/courses/" + request.getCourseId() + "/materials"
+                ));
+        return saved;
     }
 
     @Override

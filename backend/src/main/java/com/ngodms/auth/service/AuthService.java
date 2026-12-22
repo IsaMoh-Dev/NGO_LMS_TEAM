@@ -85,7 +85,11 @@ public class AuthService {
     public AuthResponse register(RegisterRequest request) {
         String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
 
+        // Block mass account-creation from the same email address.
+        rateLimiter.checkLimit("register:" + email);
+
         if (userRepository.existsByEmail(email)) {
+            rateLimiter.recordFailure("register:" + email);
             throw new BadRequestException("An account with this email already exists.");
         }
 
@@ -101,10 +105,9 @@ public class AuthService {
         try {
             userRepository.save(user);
         } catch (DataIntegrityViolationException e) {
-            // Covers the concurrent-registration window where the exists-check passes
-            // twice but the unique index on users.email rejects the second insert.
             throw new BadRequestException("An account with this email already exists.");
         }
+        rateLimiter.reset("register:" + email);
         return buildAuthResponse(user, "Account created successfully.");
     }
 

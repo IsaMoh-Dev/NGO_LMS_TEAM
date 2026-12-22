@@ -5,6 +5,7 @@ import com.ngodms.common.response.PagedResponse;
 import com.ngodms.lms.dto.request.CourseMaterialRequest;
 import com.ngodms.lms.dto.response.CourseMaterialResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.core.io.Resource;
@@ -20,6 +21,7 @@ import java.util.List;
  *  @Operation/@ApiResponse annotations; the controller implements it and
  *  springdoc reads them from the inherited methods, keeping business code
  *  clean. Tag + security scheme live in SwaggerConfig. */
+@Tag(name = "Course materials")
 public interface CourseMaterialControllerDocs {
 
     @Operation(summary = "List materials — paged, optional type filter")
@@ -64,7 +66,7 @@ public interface CourseMaterialControllerDocs {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Material updated")
     ResponseEntity<ApiResponse<CourseMaterialResponse>> update(@PathVariable Long id, @RequestBody CourseMaterialRequest request);
 
-    @Operation(summary = "Delete a material record (staff only) — stored file on disk is not removed")
+    @Operation(summary = "Delete a material record (staff only) — stored file on disk is also deleted")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Material deleted")
     ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id);
 }

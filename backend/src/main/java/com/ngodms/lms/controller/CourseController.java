@@ -59,12 +59,17 @@ public class CourseController implements CourseControllerDocs {
         PagedResponse<CourseResponse> courses;
         // Students who don't pass ?status= always see only ACTIVE courses.
         // Staff see all statuses so they can manage DRAFT/ARCHIVED content.
+        // This check runs BEFORE the search/status branch so search also respects it.
         if (status == null && SecurityUtils.isStudent()) {
             status = "ACTIVE";
         }
         // One endpoint, three behaviours: search beats status beats plain list.
-        if (search != null && !search.isBlank()) {
+        // If search is supplied AND a status was forced above, we filter by both.
+        if (search != null && !search.isBlank() && status == null) {
             courses = courseService.searchCourses(search, pageable);
+        } else if (search != null && !search.isBlank()) {
+            // Student search: search within ACTIVE only.
+            courses = courseService.searchCoursesByStatus(search, status, pageable);
         } else if (status != null) {
             courses = courseService.getCoursesByStatus(status, pageable);
         } else {
@@ -78,11 +83,18 @@ public class CourseController implements CourseControllerDocs {
         return ResponseEntity.ok(ApiResponse.success(courseService.getCourseById(id)));
     }
 
-    // List all courses a specific instructor teaches (used by instructor pages).
+    // List all courses a specific instructor teaches.
+    // Students only see ACTIVE ones — same visibility rule as the main listing.
     @GetMapping("/instructor/{instructorId}")
     public ResponseEntity<ApiResponse<List<CourseResponse>>> getCoursesByInstructor(
             @PathVariable Long instructorId) {
-        return ResponseEntity.ok(ApiResponse.success(courseService.getCoursesByInstructor(instructorId)));
+        List<CourseResponse> courses = courseService.getCoursesByInstructor(instructorId);
+        if (SecurityUtils.isStudent()) {
+            courses = courses.stream()
+                    .filter(c -> "ACTIVE".equals(c.getStatus()))
+                    .toList();
+        }
+        return ResponseEntity.ok(ApiResponse.success(courses));
     }
 
     // ── Staff-only writes ────────────────────────────────────

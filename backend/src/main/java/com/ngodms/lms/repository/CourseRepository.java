@@ -25,6 +25,9 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     /** Case-insensitive title search; used by the catalog ?search= parameter. */
     Page<Course> findByTitleContainingIgnoreCase(String keyword, Pageable pageable);
 
+    /** Search within a specific status — keeps DRAFT/ARCHIVED hidden for students. */
+    Page<Course> findByTitleContainingIgnoreCaseAndStatus(String keyword, String status, Pageable pageable);
+
     // Duplicate-title guard per instructor: true on create-conflict...
     boolean existsByTitleAndInstructorId(String title, Long instructorId);
     // ...and on update-conflict (IdNot excludes the row being edited itself).

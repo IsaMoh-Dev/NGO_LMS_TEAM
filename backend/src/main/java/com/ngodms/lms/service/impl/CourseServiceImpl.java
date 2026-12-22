@@ -97,6 +97,14 @@ public class CourseServiceImpl implements CourseService {
     }
 
     @Override
+    public PagedResponse<CourseResponse> searchCoursesByStatus(String keyword, String status, Pageable pageable) {
+        // Normalise status before passing to the repo so the query uses the right value.
+        return toPagedResponse(
+                courseRepository.findByTitleContainingIgnoreCaseAndStatus(
+                        keyword.trim(), normalizeStatus(status), pageable));
+    }
+
+    @Override
     public List<CourseResponse> getCoursesByInstructor(Long instructorId) {
         return toResponses(courseRepository.findByInstructorId(instructorId));
     }

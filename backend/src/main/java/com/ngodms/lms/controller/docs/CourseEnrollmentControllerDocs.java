@@ -4,6 +4,7 @@ import com.ngodms.common.response.ApiResponse;
 import com.ngodms.lms.dto.request.EnrollmentRequest;
 import com.ngodms.lms.dto.response.EnrollmentResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +17,7 @@ import java.util.List;
  *  @Operation/@ApiResponse annotations; the controller implements it and
  *  springdoc reads them from the inherited methods, keeping business code
  *  clean. Tag + security scheme live in SwaggerConfig. */
+@Tag(name = "Enrollments")
 public interface CourseEnrollmentControllerDocs {
 
     @Operation(summary = "List a course's enrollments (staff only)")

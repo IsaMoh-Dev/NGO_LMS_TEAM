@@ -5,6 +5,7 @@ import com.ngodms.common.response.PagedResponse;
 import com.ngodms.user.dto.UserRequest;
 import com.ngodms.user.dto.UserResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,6 +18,7 @@ import java.util.List;
  *  @Operation/@ApiResponse annotations; UserController implements it and
  *  springdoc reads them from the inherited methods, keeping business code
  *  clean. Tag + security scheme live in SwaggerConfig. */
+@Tag(name = "Users (admin)")
 public interface UserControllerDocs {
 
     @Operation(summary = "List accounts — paged, optional role filter",

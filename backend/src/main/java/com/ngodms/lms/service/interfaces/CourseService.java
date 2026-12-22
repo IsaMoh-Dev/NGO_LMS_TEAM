@@ -26,6 +26,9 @@ public interface CourseService {
     /** Free-text search on course title (case-insensitive). */
     PagedResponse<CourseResponse> searchCourses(String keyword, Pageable pageable);
 
+    /** Free-text search scoped to a specific status — used to filter ACTIVE only for students. */
+    PagedResponse<CourseResponse> searchCoursesByStatus(String keyword, String status, Pageable pageable);
+
     List<CourseResponse> getCoursesByInstructor(Long instructorId);
 
     CourseResponse getCourseById(Long id);

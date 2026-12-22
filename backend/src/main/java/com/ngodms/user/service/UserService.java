@@ -16,6 +16,7 @@ import com.ngodms.lms.repository.QuizAttemptRepository;
 import com.ngodms.user.dto.UserRequest;
 import com.ngodms.user.dto.UserResponse;
 import com.ngodms.user.model.User;
+import com.ngodms.user.repository.PasswordResetTokenRepository;
 import com.ngodms.user.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -57,6 +58,7 @@ public class UserService {
     private final DiscussionPostRepository discussionPostRepository;
     private final DiscussionThreadRepository discussionThreadRepository;
     private final NotificationRepository notificationRepository;
+    private final PasswordResetTokenRepository resetTokenRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UserService(UserRepository userRepository,
@@ -70,6 +72,7 @@ public class UserService {
                        DiscussionPostRepository discussionPostRepository,
                        DiscussionThreadRepository discussionThreadRepository,
                        NotificationRepository notificationRepository,
+                       PasswordResetTokenRepository resetTokenRepository,
                        PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.courseRepository = courseRepository;
@@ -82,6 +85,7 @@ public class UserService {
         this.discussionPostRepository = discussionPostRepository;
         this.discussionThreadRepository = discussionThreadRepository;
         this.notificationRepository = notificationRepository;
+        this.resetTokenRepository = resetTokenRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -206,6 +210,9 @@ public class UserService {
         discussionThreadRepository.deleteByCreatedById(id);
         // Remove all notifications for this user.
         notificationRepository.deleteByUserId(id);
+        // Remove any pending password-reset codes — without this the FK on
+        // password_reset_tokens.user_id would reject the user delete.
+        resetTokenRepository.deleteByUserId(id);
         courseRepository.findByInstructorId(id).forEach(course -> course.setInstructor(null));
 
         userRepository.delete(user);

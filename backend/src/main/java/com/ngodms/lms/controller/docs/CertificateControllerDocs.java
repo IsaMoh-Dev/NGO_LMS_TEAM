@@ -4,16 +4,16 @@ import com.ngodms.common.response.ApiResponse;
 import com.ngodms.lms.dto.request.CertificateRequest;
 import com.ngodms.lms.dto.response.CertificateResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 
-/** Swagger docs for CertificateController. interface holds ONLY the
- *  @Operation/@ApiResponse annotations; the controller implements it and
- *  springdoc reads them from the inherited methods, keeping business code
- *  clean. Tag + security scheme live in SwaggerConfig. */
+/** Swagger docs for CertificateController. Interface holds only
+ *  @Operation/@ApiResponse; controller implements it; tag + security in SwaggerConfig. */
+@Tag(name = "Certificates")
 public interface CertificateControllerDocs {
 
     @Operation(summary = "Issue a certificate (staff only) — requires COMPLETED enrollment, one per learner per course")
@@ -37,4 +37,10 @@ public interface CertificateControllerDocs {
     @Operation(summary = "The caller's own certificates")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Certificate list")
     ResponseEntity<ApiResponse<List<CertificateResponse>>> getMyCertificates();
+
+    @Operation(summary = "Download a certificate as a PDF file — students download their own only")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "PDF bytes (application/pdf)")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Not your certificate")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Certificate not found")
+    ResponseEntity<byte[]> downloadPdf(@PathVariable Long id);
 }

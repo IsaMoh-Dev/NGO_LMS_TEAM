@@ -8,6 +8,7 @@ import com.ngodms.lms.dto.request.QuizSubmitRequest;
 import com.ngodms.lms.dto.response.QuizAttemptResponse;
 import com.ngodms.lms.dto.response.QuizResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,6 +20,7 @@ import java.util.List;
  *  @Operation/@ApiResponse annotations; the controller implements it and
  *  springdoc reads them from the inherited methods, keeping business code
  *  clean. Tag + security scheme live in SwaggerConfig. */
+@Tag(name = "Quizzes & attempts")
 public interface QuizControllerDocs {
 
     @Operation(summary = "List quizzes — paged, optional type filter")

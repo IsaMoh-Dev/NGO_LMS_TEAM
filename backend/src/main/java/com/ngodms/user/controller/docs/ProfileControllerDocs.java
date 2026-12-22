@@ -4,6 +4,7 @@ import com.ngodms.common.response.ApiResponse;
 import com.ngodms.user.dto.UserRequest;
 import com.ngodms.user.dto.UserResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
  *  @Operation/@ApiResponse annotations; ProfileController implements it and
  *  springdoc reads them from the inherited methods, keeping business code
  *  clean. Tag + security scheme live in SwaggerConfig. */
+@Tag(name = "My profile")
 public interface ProfileControllerDocs {
 
     @Operation(summary = "Fetch the caller's own profile")
