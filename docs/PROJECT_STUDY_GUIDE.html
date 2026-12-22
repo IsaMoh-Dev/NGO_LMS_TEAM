@@ -1,1221 +1,698 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NGO LMS — Project Study Guide</title>
 <style>
-:root{
-  --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--border:#2e3348;
-  --accent:#6c8ef7;--accent2:#a78bfa;--green:#34d399;--yellow:#fbbf24;
-  --red:#f87171;--text:#e2e8f0;--muted:#8b98b8;--code-bg:#0d1117;
-  --radius:10px;--font:'Inter',system-ui,sans-serif;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.7;display:flex}
-
-/* ── Sidebar ── */
-#sidebar{
-  width:280px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);
-  position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0;
-  display:flex;flex-direction:column;
-}
-#sidebar-header{padding:20px 18px 10px;border-bottom:1px solid var(--border)}
-#sidebar-header h2{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
-#sidebar-header p{font-size:11px;color:var(--muted);margin-top:3px}
-#search-box{margin:10px 12px;padding:8px 12px;border-radius:6px;border:1px solid var(--border);background:var(--code-bg);color:var(--text);font-size:13px;width:calc(100% - 24px);outline:none}
-#search-box:focus{border-color:var(--accent)}
-nav{padding:8px 0 20px}
-nav a{display:block;padding:5px 18px;font-size:13px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;transition:all .15s}
-nav a:hover,nav a.active{color:var(--text);border-left-color:var(--accent);background:rgba(108,142,247,.07)}
-nav .nav-section{padding:12px 18px 4px;font-size:10px;font-weight:700;color:var(--accent);letter-spacing:.1em;text-transform:uppercase}
-
-/* ── Main ── */
-main{flex:1;min-width:0;padding:40px 48px;max-width:1100px}
-
-/* ── Typography ── */
-h1{font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
-h2{font-size:1.4rem;font-weight:700;color:var(--text);margin:40px 0 14px;padding-top:20px;border-bottom:1px solid var(--border);padding-bottom:10px}
-h3{font-size:1.1rem;font-weight:600;color:var(--accent);margin:28px 0 10px}
-h4{font-size:.95rem;font-weight:600;color:var(--accent2);margin:20px 0 8px}
-p{margin-bottom:14px;color:#cbd5e1}
-li{margin-bottom:5px;color:#cbd5e1}
-ul,ol{padding-left:20px;margin-bottom:14px}
-strong{color:var(--text)}
-em{color:var(--yellow)}
-a{color:var(--accent);text-decoration:none}
-a:hover{text-decoration:underline}
-hr{border:none;border-top:1px solid var(--border);margin:30px 0}
-
-/* ── Code ── */
-code{background:var(--code-bg);border:1px solid var(--border);padding:1px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#a5f3fc}
-pre{background:var(--code-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;overflow-x:auto;margin:16px 0}
-pre code{background:none;border:none;padding:0;color:#e2e8f0;font-size:13px}
-.kw{color:#c792ea}.cm{color:#546e7a;font-style:italic}.str{color:#c3e88d}.ann{color:#ffcb6b}.type{color:#82aaff}.num{color:#f78c6c}.fn{color:#82aaff}
-
-/* ── Cards / badges ── */
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:16px}
-.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:20px}
-.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.05em}
-.badge-blue{background:rgba(108,142,247,.18);color:var(--accent)}
-.badge-green{background:rgba(52,211,153,.18);color:var(--green)}
-.badge-yellow{background:rgba(251,191,36,.18);color:var(--yellow)}
-.badge-red{background:rgba(248,113,113,.18);color:var(--red)}
-.badge-purple{background:rgba(167,139,250,.18);color:var(--accent2)}
-
-/* ── Tables ── */
-.table-wrap{overflow-x:auto;margin-bottom:20px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{background:var(--surface2);color:var(--accent);font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
-td{padding:9px 14px;border-bottom:1px solid var(--border);color:#cbd5e1;vertical-align:top}
-tr:last-child td{border-bottom:none}
-tr:hover td{background:rgba(255,255,255,.025)}
-
-/* ── Callouts ── */
-.info,.warn,.danger,.tip{border-radius:8px;padding:14px 18px;margin:16px 0;border-left:3px solid}
-.info{background:rgba(108,142,247,.1);border-color:var(--accent)}
-.warn{background:rgba(251,191,36,.1);border-color:var(--yellow)}
-.danger{background:rgba(248,113,113,.1);border-color:var(--red)}
-.tip{background:rgba(52,211,153,.1);border-color:var(--green)}
-.info strong,.warn strong,.danger strong,.tip strong{display:block;margin-bottom:4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
-
-/* ── Flow diagram ── */
-.flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:16px 0}
-.flow-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;text-align:center}
-.flow-box.blue{border-color:var(--accent);color:var(--accent)}
-.flow-box.green{border-color:var(--green);color:var(--green)}
-.flow-box.purple{border-color:var(--accent2);color:var(--accent2)}
-.flow-box.yellow{border-color:var(--yellow);color:var(--yellow)}
-.flow-arrow{color:var(--muted);font-size:18px;padding:0 6px}
-
-/* ── ER diagram ── */
-.er-wrap{overflow-x:auto;margin:16px 0}
-.er-table{display:inline-block;background:var(--surface2);border:1px solid var(--border);border-radius:8px;min-width:220px;margin:8px;vertical-align:top}
-.er-table h5{background:var(--accent);color:#0f1117;font-size:12px;font-weight:700;padding:6px 12px;border-radius:7px 7px 0 0;letter-spacing:.04em}
-.er-table ul{list-style:none;padding:8px 12px;margin:0}
-.er-table li{font-size:12px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05);color:#cbd5e1}
-.er-table li:last-child{border:none}
-.er-table .pk{color:var(--yellow)}
-.er-table .fk{color:var(--accent2)}
-.er-table .uk{color:var(--green)}
-
-/* ── API endpoint list ── */
-.endpoint{display:flex;align-items:flex-start;gap:12px;padding:11px 16px;border-radius:8px;background:var(--surface2);margin-bottom:8px;border-left:3px solid transparent}
-.endpoint.get{border-left-color:var(--green)}
-.endpoint.post{border-left-color:var(--accent)}
-.endpoint.put,.endpoint.patch{border-left-color:var(--yellow)}
-.endpoint.delete{border-left-color:var(--red)}
-.method{font-size:11px;font-weight:800;min-width:50px;padding:2px 8px;border-radius:4px;text-align:center;letter-spacing:.05em}
-.method.get{background:rgba(52,211,153,.2);color:var(--green)}
-.method.post{background:rgba(108,142,247,.2);color:var(--accent)}
-.method.put{background:rgba(251,191,36,.2);color:var(--yellow)}
-.method.patch{background:rgba(251,191,36,.2);color:var(--yellow)}
-.method.delete{background:rgba(248,113,113,.2);color:var(--red)}
-.ep-path{font-family:'JetBrains Mono',monospace;font-size:12px;color:#a5f3fc}
-.ep-desc{font-size:12px;color:var(--muted);margin-top:2px}
-.ep-lock{font-size:11px;color:var(--yellow);margin-left:auto;white-space:nowrap;padding-top:2px}
-
-/* ── Role matrix ── */
-.role-matrix td:first-child{font-family:monospace;font-size:12px;color:#a5f3fc}
-.role-matrix td{text-align:center}
-.role-matrix td:first-child{text-align:left}
-.chk{color:var(--green)}
-.cross{color:var(--red)}
-
-/* ── Section anchors ── */
-section{padding-top:10px}
-
-/* ── Print / responsive ── */
-@media(max-width:900px){
-  #sidebar{display:none}
-  main{padding:24px 20px}
-}
-@media print{#sidebar{display:none}main{padding:0}}
+  :root {
+    --accent: #1a56da;
+    --accent-light: #e8f0fe;
+    --green: #0d7a4e;
+    --green-light: #d1fae5;
+    --orange: #c05621;
+    --orange-light: #fef3c7;
+    --red: #c53030;
+    --red-light: #fff5f5;
+    --purple: #6b21a8;
+    --purple-light: #f3e8ff;
+    --gray: #374151;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --code-bg: #1e293b;
+    --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--gray); line-height: 1.6; }
+  header { background: var(--accent); color: #fff; padding: 2.5rem 2rem 1.5rem; }
+  header h1 { font-size: 2rem; font-weight: 700; }
+  header p  { opacity: .85; margin-top: .4rem; font-size: 1.05rem; }
+  nav { background: #fff; border-bottom: 1px solid var(--border); padding: .6rem 2rem; display: flex; flex-wrap: wrap; gap: .5rem; position: sticky; top: 0; z-index: 100; }
+  nav a { color: var(--accent); text-decoration: none; font-size: .85rem; font-weight: 500; padding: .25rem .6rem; border-radius: 4px; }
+  nav a:hover { background: var(--accent-light); }
+  main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  h2 { font-size: 1.5rem; font-weight: 700; color: #1e293b; margin: 2.5rem 0 1rem; padding-bottom: .4rem; border-bottom: 2px solid var(--accent); }
+  h3 { font-size: 1.1rem; font-weight: 600; color: #1e293b; margin: 1.6rem 0 .6rem; }
+  h4 { font-size: .95rem; font-weight: 600; color: var(--accent); margin: 1rem 0 .4rem; }
+  p  { margin-bottom: .8rem; }
+  ul, ol { padding-left: 1.4rem; margin-bottom: .8rem; }
+  li { margin-bottom: .3rem; }
+  code { background: var(--code-bg); color: var(--code-fg); padding: .15rem .4rem; border-radius: 4px; font-size: .88rem; font-family: 'Consolas', monospace; }
+  pre  { background: var(--code-bg); color: var(--code-fg); padding: 1rem 1.2rem; border-radius: 8px; overflow-x: auto; margin: .8rem 0 1rem; font-size: .88rem; font-family: 'Consolas', monospace; line-height: 1.55; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.2rem 1.4rem; margin-bottom: 1.2rem; }
+  .badge { display: inline-block; padding: .15rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+  .badge-blue   { background: var(--accent-light); color: var(--accent); }
+  .badge-green  { background: var(--green-light);  color: var(--green); }
+  .badge-orange { background: var(--orange-light); color: var(--orange); }
+  .badge-red    { background: var(--red-light);    color: var(--red); }
+  .badge-purple { background: var(--purple-light); color: var(--purple); }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 1.2rem; font-size: .9rem; }
+  th { background: var(--accent); color: #fff; text-align: left; padding: .6rem .8rem; }
+  td { padding: .5rem .8rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+  .tip  { background: var(--accent-light); border-left: 4px solid var(--accent); padding: .8rem 1rem; border-radius: 4px; margin: .8rem 0; font-size: .9rem; }
+  .warn { background: var(--orange-light); border-left: 4px solid var(--orange); padding: .8rem 1rem; border-radius: 4px; margin: .8rem 0; font-size: .9rem; }
+  @media (max-width: 700px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 
-<!-- ══════════════════════════════════ SIDEBAR ══════════════════════════════════ -->
-<div id="sidebar">
-  <div id="sidebar-header">
-    <h2>NGO LMS</h2>
-    <p>Project Study Guide</p>
-  </div>
-  <input id="search-box" type="text" placeholder="🔍  Search…" oninput="filterNav(this.value)"/>
-  <nav id="nav">
-    <div class="nav-section">Overview</div>
-    <a href="#overview">What is this project?</a>
-    <a href="#stack">Technology stack</a>
-    <a href="#structure">Folder structure</a>
+<header>
+  <h1>🎓 NGO LMS — Project Study Guide</h1>
+  <p>Spring Boot 4.1.2 · Java 21 · PostgreSQL 18 · JWT · Flyway · OpenPDF · December 2026</p>
+</header>
 
-    <div class="nav-section">Architecture</div>
-    <a href="#arch">System architecture</a>
-    <a href="#layers">Layers &amp; patterns</a>
-    <a href="#modules">Module overview</a>
+<nav>
+  <a href="#quick-start">Quick Start</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#layers">Layers Explained</a>
+  <a href="#modules">Modules</a>
+  <a href="#security">Security</a>
+  <a href="#database">Database</a>
+  <a href="#api-ref">API Reference</a>
+  <a href="#flows">Key Flows</a>
+  <a href="#notifications">Notifications</a>
+  <a href="#study-path">Study Path</a>
+</nav>
 
-    <div class="nav-section">Database</div>
-    <a href="#db-tables">All 14 tables</a>
-    <a href="#db-er">ER diagram</a>
-    <a href="#db-relationships">Relationships</a>
-    <a href="#db-migrations">Flyway migrations</a>
-
-    <div class="nav-section">Security &amp; Auth</div>
-    <a href="#auth-flow">Auth flow end-to-end</a>
-    <a href="#jwt">JWT design</a>
-    <a href="#rbac">Roles &amp; permissions</a>
-    <a href="#security-config">Security config</a>
-    <a href="#password-reset">Password reset</a>
-
-    <div class="nav-section">API Reference</div>
-    <a href="#api-auth">Authentication</a>
-    <a href="#api-users">Users &amp; profile</a>
-    <a href="#api-courses">Courses</a>
-    <a href="#api-enrollments">Enrollments</a>
-    <a href="#api-materials">Materials</a>
-    <a href="#api-quizzes">Quizzes &amp; attempts</a>
-    <a href="#api-assignments">Assignments</a>
-    <a href="#api-attendance">Attendance</a>
-    <a href="#api-certificates">Certificates</a>
-    <a href="#api-dashboard">Dashboard</a>
-
-    <div class="nav-section">Key Files</div>
-    <a href="#file-index">File index</a>
-    <a href="#common-patterns">Common patterns</a>
-
-    <div class="nav-section">Workflows</div>
-    <a href="#wf-login">Login</a>
-    <a href="#wf-enroll">Enroll in a course</a>
-    <a href="#wf-quiz">Take a quiz</a>
-    <a href="#wf-assignment">Submit assignment</a>
-    <a href="#wf-certificate">Issue certificate</a>
-
-    <div class="nav-section">Audit &amp; Quality</div>
-    <a href="#audit">Security audit</a>
-    <a href="#improvements">Recommended improvements</a>
-    <a href="#run">How to run</a>
-  </nav>
-</div>
-
-<!-- ══════════════════════════════════ MAIN ══════════════════════════════════ -->
 <main>
 
-<!-- ══ OVERVIEW ══ -->
-<section id="overview">
-<h1>NGO LMS — Project Study Guide</h1>
-<p style="color:var(--muted);margin-bottom:30px">A deep technical reference for the NGO Learning Management System backend. Generated from actual source code — every detail here maps to a real file and line.</p>
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="quick-start">⚡ Quick Start</h2>
 
-<h2>What is this project?</h2>
-<p>The <strong>NGO LMS (Learning Management System)</strong> is a Spring Boot REST API that powers an online learning platform for a non-governmental organisation. It manages the full student lifecycle — from account creation through course enrolment, learning content delivery, assessments, attendance tracking, and certificate issuance.</p>
+<div class="tip">Make sure PostgreSQL is running on port 5433 and the database <code>ngo_bms</code> exists.</div>
 
-<div class="card-grid">
+<pre>cd C:\Projects\NGO_LMS_TEAM\backend
+.\mvnw.cmd spring-boot:run</pre>
+
+<div class="grid3">
   <div class="card">
-    <h4>👤 Users</h4>
-    <p>Three roles: ADMIN, INSTRUCTOR, STUDENT. BCrypt passwords, JWT auth, self-service registration.</p>
+    <h4>Swagger UI</h4>
+    <code>http://localhost:8080/swagger-ui.html</code>
+    <p style="margin-top:.5rem;font-size:.88rem;">Click <strong>Authorize</strong>, paste your token.</p>
   </div>
   <div class="card">
-    <h4>📚 Courses</h4>
-    <p>Searchable catalog with lifecycle statuses (ACTIVE / DRAFT / ARCHIVED), instructor assignment, and child-resource counts.</p>
+    <h4>Health check</h4>
+    <code>http://localhost:8080/actuator/health</code>
+    <p style="margin-top:.5rem;font-size:.88rem;">Returns <code>{"status":"UP"}</code> — no token needed.</p>
   </div>
   <div class="card">
-    <h4>📝 Quizzes</h4>
-    <p>Authored with questions and multiple-choice options. Students attempt with a time limit; each answer is persisted for auditing.</p>
-  </div>
-  <div class="card">
-    <h4>📋 Assignments</h4>
-    <p>Staff set tasks with a due date; students submit text or a file URL; staff grade with score and written feedback.</p>
-  </div>
-  <div class="card">
-    <h4>📅 Attendance</h4>
-    <p>One record per student per session date. Status: PRESENT / ABSENT / LATE / EXCUSED. Rate computed on demand.</p>
-  </div>
-  <div class="card">
-    <h4>🏆 Certificates</h4>
-    <p>Issued after a COMPLETED enrolment. UUID serial number for public employer verification at an open endpoint.</p>
+    <h4>Admin login</h4>
+    <code>POST /api/auth/login</code>
+    <pre style="margin-top:.4rem;font-size:.8rem;">{"email":"admin@ngo.local",
+ "password":"Admin*384#"}</pre>
   </div>
 </div>
-</section>
 
-<!-- ══ STACK ══ -->
-<section id="stack">
-<h2>Technology Stack</h2>
-<div class="table-wrap">
+<h3>Tech Stack at a Glance</h3>
 <table>
-<thead><tr><th>Layer</th><th>Technology</th><th>Version</th><th>Purpose</th></tr></thead>
-<tbody>
-<tr><td>Runtime</td><td>Java</td><td>21 (LTS)</td><td>Language; virtual threads available but not yet used</td></tr>
-<tr><td>Framework</td><td>Spring Boot</td><td>4.1.2</td><td>Application bootstrap, auto-configuration</td></tr>
-<tr><td>Web</td><td>Spring MVC</td><td>via Boot</td><td>REST controllers, request/response mapping</td></tr>
-<tr><td>Security</td><td>Spring Security</td><td>via Boot</td><td>Filter chain, RBAC, method-level guards</td></tr>
-<tr><td>Persistence</td><td>Spring Data JPA / Hibernate 7</td><td>via Boot</td><td>ORM, repositories, JPQL projections</td></tr>
-<tr><td>Database</td><td>PostgreSQL</td><td>18 (port 5433)</td><td>Primary data store</td></tr>
-<tr><td>Migrations</td><td>Flyway</td><td>via Boot</td><td>Versioned SQL migrations; ddl-auto=validate</td></tr>
-<tr><td>JWT</td><td>jjwt (io.jsonwebtoken)</td><td>0.12.6</td><td>HS256 access + refresh tokens</td></tr>
-<tr><td>Validation</td><td>Jakarta Validation</td><td>via Boot</td><td>Bean validation on request DTOs</td></tr>
-<tr><td>Build</td><td>Maven</td><td>via wrapper</td><td>Dependency management, packaging</td></tr>
-<tr><td>Boilerplate</td><td>Lombok</td><td>via Boot</td><td>@Data, @RequiredArgsConstructor, etc.</td></tr>
-<tr><td>API Docs</td><td>springdoc-openapi</td><td>3.2.0</td><td>Auto-generated Swagger UI at /swagger-ui.html</td></tr>
-<tr><td>Test DB</td><td>H2</td><td>via Boot</td><td>In-memory DB for unit/integration tests</td></tr>
-</tbody>
+  <tr><th>What</th><th>Tool / Version</th><th>Why</th></tr>
+  <tr><td>Framework</td><td>Spring Boot 4.1.2</td><td>Handles HTTP, DI, security, scheduling out of the box</td></tr>
+  <tr><td>Language</td><td>Java 21</td><td>LTS — records, pattern matching, virtual threads</td></tr>
+  <tr><td>Database</td><td>PostgreSQL 18 on port 5433</td><td>Production-grade relational DB</td></tr>
+  <tr><td>ORM</td><td>Spring Data JPA / Hibernate 7</td><td>Write Java, let Hibernate generate SQL</td></tr>
+  <tr><td>Migrations</td><td>Flyway V1–V5</td><td>Version-controlled SQL — schema never drifts</td></tr>
+  <tr><td>Auth</td><td>JWT (jjwt 0.12.6, HS256)</td><td>Stateless — no sessions, works for mobile + web</td></tr>
+  <tr><td>Docs</td><td>springdoc-openapi 3.2.0</td><td>Auto-generates Swagger UI from code annotations</td></tr>
+  <tr><td>PDF</td><td>OpenPDF 2.0.3</td><td>Certificate PDF generation in memory</td></tr>
+  <tr><td>Tests</td><td>JUnit 5 + Mockito + H2</td><td>Fast in-memory DB, no Postgres needed in CI</td></tr>
 </table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="architecture">🏗️ Architecture Overview</h2>
+
+<p>The project follows a standard <strong>Controller → Service → Repository</strong> layered architecture. Each feature is a separate package under <code>com.ngodms</code>.</p>
+
+<pre>com.ngodms
+├── auth/           ← Login, register, JWT tokens, password reset
+├── user/           ← Account management, profiles
+├── lms/            ← All LMS features (courses, quizzes, assignments…)
+│   ├── controller/ ← HTTP endpoints + Swagger docs interfaces
+│   ├── dto/        ← Request/response shapes (no business logic)
+│   ├── model/      ← JPA entities (map to DB tables)
+│   ├── repository/ ← Spring Data interfaces (SQL generated from name)
+│   └── service/    ← Business rules (interfaces + implementations)
+├── config/         ← Security, JWT, CORS, Swagger, rate limiter
+└── common/         ← Shared: ApiResponse, PagedResponse, exceptions</pre>
+
+<div class="tip">
+  <strong>Golden rule:</strong> Controllers call Services. Services call Repositories. Services never call other Controllers. Repositories never contain business logic.
 </div>
-</section>
 
-<!-- ══ STRUCTURE ══ -->
-<section id="structure">
-<h2>Folder Structure</h2>
-<pre><code>NGO_LMS_TEAM/
-├── backend/                          ← Spring Boot project root
-│   ├── pom.xml                       ← Maven build, all dependencies
-│   ├── mvnw / mvnw.cmd               ← Maven wrapper (run without installing Maven)
-│   └── src/
-│       ├── main/
-│       │   ├── java/com/ngodms/
-│       │   │   ├── BackendApplication.java     ← @SpringBootApplication entry point
-│       │   │   ├── auth/                        ← Public auth (login, register, tokens)
-│       │   │   │   ├── controller/AuthController.java
-│       │   │   │   ├── dto/                     ← 8 auth request/response DTOs
-│       │   │   │   └── service/AuthService.java
-│       │   │   ├── config/                      ← Security & infrastructure wiring
-│       │   │   │   ├── SecurityConfig.java      ← Filter chain, public routes
-│       │   │   │   ├── JwtUtil.java             ← Token mint / verify
-│       │   │   │   ├── JwtAuthFilter.java       ← Per-request Bearer check
-│       │   │   │   ├── JwtRevocationService.java← In-memory deny-list
-│       │   │   │   ├── UserDetailsServiceImpl.java ← Principal loader
-│       │   │   │   ├── SecurityUtils.java       ← Static principal helpers
-│       │   │   │   ├── WebConfig.java           ← CORS bean
-│       │   │   │   ├── AdminBootstrap.java      ← First-admin seeder
-│       │   │   │   └── OpenApiConfig.java       ← Swagger metadata + bearerAuth
-│       │   │   ├── common/                      ← Shared infrastructure
-│       │   │   │   ├── entity/BaseEntity.java   ← id + createdAt + updatedAt
-│       │   │   │   ├── exception/               ← 3 exception classes + handler
-│       │   │   │   ├── response/                ← ApiResponse, PagedResponse
-│       │   │   │   └── web/Paging.java          ← Pageable factory with whitelist
-│       │   │   ├── user/                        ← Account management
-│       │   │   │   ├── controller/UserController.java   ← ADMIN-only CRUD
-│       │   │   │   ├── controller/ProfileController.java← /api/users/me
-│       │   │   │   ├── dto/                     ← UserRequest, UserResponse
-│       │   │   │   ├── model/User.java
-│       │   │   │   ├── model/PasswordResetToken.java
-│       │   │   │   ├── repository/              ← UserRepository, ResetTokenRepository
-│       │   │   │   └── service/                 ← UserService, CurrentUserService
-│       │   │   └── lms/                         ← Learning domain
-│       │   │       ├── controller/              ← 8 controllers
-│       │   │       ├── dto/request/             ← 12 request DTOs
-│       │   │       ├── dto/response/            ← 13 response DTOs
-│       │   │       ├── model/                   ← 12 JPA entities
-│       │   │       ├── repository/              ← 12 Spring Data repositories
-│       │   │       ├── service/interfaces/      ← 8 service contracts
-│       │   │       ├── service/impl/            ← 8 service implementations
-│       │   │       └── service/MaterialStorageService.java ← File upload/download
-│       │   └── resources/
-│       │       ├── application.properties       ← All config (env-var driven)
-│       │       └── db/migration/
-│       │           ├── V1__initial_schema.sql   ← Creates all 14 tables
-│       │           └── V2__remove_teacher_role.sql ← Migrates TEACHER→INSTRUCTOR
-│       └── test/
-│           ├── java/com/ngodms/
-│           │   ├── backend/BackendApplicationTests.java  ← Context loads
-│           │   ├── backend/ApiDocsAndAuthSmokeTest.java  ← Swagger + login E2E
-│           │   └── config/JwtUtilTest.java               ← JWT unit tests
-│           └── resources/application.properties         ← H2, Flyway disabled
-└── docs/
-    └── PROJECT_STUDY_GUIDE.html     ← This file</code></pre>
-</section>
-
-<!-- ══ ARCHITECTURE ══ -->
-<section id="arch">
-<h2>System Architecture</h2>
-<div class="flow">
-  <div class="flow-box blue">React / Vite<br/><small>frontend (planned)</small></div>
-  <div class="flow-arrow">→</div>
-  <div class="flow-box yellow">CORS + TLS</div>
-  <div class="flow-arrow">→</div>
-  <div class="flow-box blue">Spring MVC<br/>REST Controllers</div>
-  <div class="flow-arrow">→</div>
-  <div class="flow-box purple">Service Layer<br/>Business Logic</div>
-  <div class="flow-arrow">→</div>
-  <div class="flow-box green">JPA Repositories<br/>+ Flyway</div>
-  <div class="flow-arrow">→</div>
-  <div class="flow-box green">PostgreSQL<br/>localhost:5433/ngo_bms</div>
-</div>
-<p>Every HTTP request passes through <strong>JwtAuthFilter</strong> before reaching the controller. The filter validates the Bearer token, reloads authorities from the DB, and sets the Spring Security context. Controllers delegate to service implementations; services call repositories; repositories talk to PostgreSQL. Responses are wrapped in <code>ApiResponse&lt;T&gt;</code>.</p>
-</section>
-
-<!-- ══ LAYERS ══ -->
-<section id="layers">
-<h2>Layers &amp; Patterns</h2>
-<h3>Layered architecture</h3>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Layer</th><th>Responsibility</th><th>Example file</th></tr></thead>
-<tbody>
-<tr><td><span class="badge badge-blue">Controller</span></td><td>Receive HTTP, validate input, delegate, return ApiResponse</td><td>CourseController</td></tr>
-<tr><td><span class="badge badge-purple">Service Interface</span></td><td>Defines the contract (what the layer offers)</td><td>CourseService</td></tr>
-<tr><td><span class="badge badge-purple">Service Impl</span></td><td>Business rules, transactions, orchestration</td><td>CourseServiceImpl</td></tr>
-<tr><td><span class="badge badge-green">Repository</span></td><td>JPA data access, JPQL queries</td><td>CourseRepository</td></tr>
-<tr><td><span class="badge badge-yellow">Model/Entity</span></td><td>JPA entity mapped to a DB table</td><td>Course</td></tr>
-<tr><td><span class="badge badge-red">DTO Request</span></td><td>Validated inbound payload</td><td>CourseRequest</td></tr>
-<tr><td><span class="badge badge-red">DTO Response</span></td><td>Shaped outbound payload (hides entity fields)</td><td>CourseResponse</td></tr>
-</tbody>
-</table>
-</div>
-<h3>Key design decisions</h3>
-<ul>
-  <li><strong>Interface + Impl:</strong> Every service has an interface and one implementation, enabling easy mocking and future swapping.</li>
-  <li><strong>BaseEntity:</strong> All entities extend <code>BaseEntity</code> which provides <code>id</code> (BIGSERIAL), <code>createdAt</code> (set on first persist), and <code>updatedAt</code> (refreshed on every update) via JPA lifecycle callbacks.</li>
-  <li><strong>ApiResponse envelope:</strong> Every endpoint returns <code>{success, message, data, timestamp}</code> so clients parse one consistent shape.</li>
-  <li><strong>Fail-open sort:</strong> Unknown sort columns in <code>?sort=</code> silently fall back to unsorted rather than returning an error — the request still works.</li>
-  <li><strong>Soft deletes:</strong> Enrolments are dropped to status <code>DROPPED</code> (not deleted), preserving history. Re-enrolment reactivates the same row to respect the unique constraint.</li>
-</ul>
-</section>
-
-<!-- ══ MODULES ══ -->
-<section id="modules">
-<h2>Module Overview</h2>
-<div class="card-grid">
-  <div class="card"><strong>auth</strong><br/>Public auth endpoints and business logic. AuthService handles login (with enumeration protection), STUDENT-only registration, JWT refresh, and password management.</div>
-  <div class="card"><strong>config</strong><br/>All Spring wiring: security filter chain, JWT utilities, CORS source, OpenAPI config, first-admin bootstrap, and static security context helpers.</div>
-  <div class="card"><strong>common</strong><br/>Shared infrastructure used everywhere: BaseEntity, ApiResponse, PagedResponse, exception classes, GlobalExceptionHandler, and the Paging utility.</div>
-  <div class="card"><strong>user</strong><br/>Account management (ADMIN-only CRUD) plus the self-service /api/users/me profile endpoints accessible to any authenticated role.</div>
-  <div class="card"><strong>lms</strong><br/>The learning domain: courses, enrollments, materials (with file upload/download), quizzes with graded attempts, assignments, attendance, certificates, and the staff dashboard.</div>
-</div>
-</section>
-
-<!-- ══ DB TABLES ══ -->
-<section id="db-tables">
-<h2>All 14 Database Tables</h2>
-
-<h3>users</h3>
-<div class="table-wrap"><table>
-<thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr></thead>
-<tbody>
-<tr><td class="pk">id</td><td>BIGSERIAL</td><td>PRIMARY KEY</td><td>Auto-incrementing</td></tr>
-<tr><td>full_name</td><td>VARCHAR(150)</td><td>NOT NULL</td><td>Display name</td></tr>
-<tr><td>email</td><td>VARCHAR(150)</td><td>NOT NULL UNIQUE</td><td>Login identifier, lowercased on write</td></tr>
-<tr><td>password</td><td>TEXT</td><td>NOT NULL</td><td>BCrypt hash — never plain text</td></tr>
-<tr><td>phone_number</td><td>VARCHAR(20)</td><td>nullable</td><td></td></tr>
-<tr><td>role</td><td>VARCHAR(50)</td><td>NOT NULL DEFAULT 'STUDENT'</td><td>ADMIN / INSTRUCTOR / STUDENT</td></tr>
-<tr><td>active</td><td>BOOLEAN</td><td>NOT NULL DEFAULT TRUE</td><td>FALSE immediately blocks all requests</td></tr>
-<tr><td>created_at / updated_at</td><td>TIMESTAMP</td><td>nullable</td><td>Set by BaseEntity lifecycle callbacks</td></tr>
-</tbody></table></div>
-
-<h3>password_reset_tokens</h3>
-<div class="table-wrap"><table>
-<thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
-<tbody>
-<tr><td class="pk">id</td><td>BIGSERIAL</td><td>PK</td></tr>
-<tr><td class="fk">user_id</td><td>BIGINT → users</td><td>FK</td></tr>
-<tr><td>code</td><td>VARCHAR(10)</td><td>6-digit random code</td></tr>
-<tr><td>expires_at</td><td>TIMESTAMP</td><td>Now + 15 minutes</td></tr>
-<tr><td>used</td><td>BOOLEAN</td><td>Marked TRUE on first use; prevents replay</td></tr>
-</tbody></table></div>
-
-<h3>courses</h3>
-<div class="table-wrap"><table>
-<thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
-<tbody>
-<tr><td class="pk">id</td><td>BIGSERIAL PK</td><td></td></tr>
-<tr><td>title</td><td>VARCHAR(200) NOT NULL</td><td>Unique per instructor (enforced in service)</td></tr>
-<tr><td>description</td><td>TEXT</td><td></td></tr>
-<tr><td class="fk">instructor_id</td><td>BIGINT → users</td><td>Nullable; cleared (not deleted) when user is deleted</td></tr>
-<tr><td>duration</td><td>INTEGER</td><td>Planned hours</td></tr>
-<tr><td>status</td><td>VARCHAR(30)</td><td>ACTIVE / DRAFT / ARCHIVED</td></tr>
-</tbody></table></div>
-
-<h3>course_enrollments</h3>
-<div class="table-wrap"><table>
-<thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
-<tbody>
-<tr><td class="pk">id</td><td>BIGSERIAL PK</td><td></td></tr>
-<tr><td class="fk">course_id</td><td>BIGINT → courses</td><td></td></tr>
-<tr><td class="fk">user_id</td><td>BIGINT → users</td><td></td></tr>
-<tr><td>enrollment_date</td><td>DATE</td><td>Set at enrolment time</td></tr>
-<tr><td>status</td><td>VARCHAR(30)</td><td>ENROLLED / COMPLETED / DROPPED</td></tr>
-<tr><td>completion_date</td><td>DATE</td><td>Set when status → COMPLETED</td></tr>
-<tr><td class="uk">UNIQUE</td><td>(course_id, user_id)</td><td>Soft-delete via DROPPED; re-enrol reactivates the row</td></tr>
-</tbody></table></div>
-
-<h3>course_materials</h3>
-<div class="table-wrap"><table>
-<thead><tr><th>Column</th><th>Notes</th></tr></thead>
-<tbody>
-<tr><td class="fk">course_id → courses</td><td></td></tr>
-<tr><td>file_url</td><td>Client-facing download endpoint (/api/lms/materials/files/{id}) or external URL</td></tr>
-<tr><td>stored_file_name</td><td>UUID filename on disk (e.g. a3f7…pdf). NULL for URL-only materials</td></tr>
-<tr><td>material_type</td><td>VIDEO / AUDIO / PDF / DOCUMENT / PRESENTATION / LINK / IMAGE / OTHER</td></tr>
-</tbody></table></div>
-
-<h3>quizzes, quiz_questions, quiz_options, quiz_attempts, quiz_attempt_answers</h3>
-<p>Five related tables forming the quiz sub-system. <code>quizzes</code> holds metadata; <code>quiz_questions</code> holds one row per question; <code>quiz_options</code> holds the multiple-choice options (exactly one <code>is_correct=TRUE</code> per question); <code>quiz_attempts</code> tracks each student sitting; <code>quiz_attempt_answers</code> persists every selected option for auditing.</p>
-
-<h3>course_attendance</h3>
-<p>One row per (course, user, session_date). Status: PRESENT / ABSENT / LATE / EXCUSED. The unique constraint prevents duplicate entries; a re-mark updates the existing row.</p>
-
-<h3>certificates</h3>
-<p>Issued once per (course, user) pair after the enrolment reaches COMPLETED. <code>serial_number</code> is a server-generated UUID used in the public verification endpoint.</p>
-
-<h3>assignments + assignment_submissions</h3>
-<p><code>assignments</code> belongs to a course with a due date and max score. <code>assignment_submissions</code> records one submission per (assignment, student) pair; re-submission updates the row. Staff grade by setting score + feedback on the submission row.</p>
-</section>
-
-<!-- ══ ER DIAGRAM ══ -->
-<section id="db-er">
-<h2>ER Diagram (abbreviated)</h2>
-<div class="er-wrap">
-  <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start">
-
-    <div class="er-table">
-      <h5>users</h5>
-      <ul>
-        <li class="pk">🔑 id</li>
-        <li>full_name</li><li>email (UNIQUE)</li>
-        <li>password (hash)</li><li>role</li><li>active</li>
-      </ul>
-    </div>
-
-    <div style="align-self:center;color:var(--muted);font-size:22px;padding:0 6px">←</div>
-
-    <div class="er-table">
-      <h5>courses</h5>
-      <ul>
-        <li class="pk">🔑 id</li><li>title</li>
-        <li class="fk">🔗 instructor_id</li>
-        <li>status</li><li>duration</li>
-      </ul>
-    </div>
-
-    <div style="align-self:center;color:var(--muted);font-size:22px;padding:0 6px">←</div>
-
-    <div style="display:flex;flex-direction:column;gap:4px">
-      <div class="er-table">
-        <h5>course_enrollments</h5>
-        <ul>
-          <li class="pk">🔑 id</li>
-          <li class="fk">🔗 course_id</li><li class="fk">🔗 user_id</li>
-          <li>status</li><li class="uk">★ (course,user)</li>
-        </ul>
-      </div>
-      <div class="er-table">
-        <h5>course_materials</h5>
-        <ul>
-          <li class="pk">🔑 id</li>
-          <li class="fk">🔗 course_id</li>
-          <li>file_url</li><li>stored_file_name</li>
-        </ul>
-      </div>
-      <div class="er-table">
-        <h5>assignments</h5>
-        <ul>
-          <li class="pk">🔑 id</li>
-          <li class="fk">🔗 course_id</li>
-          <li>due_date</li><li>max_score</li>
-        </ul>
-      </div>
-      <div class="er-table">
-        <h5>quizzes</h5>
-        <ul>
-          <li class="pk">🔑 id</li>
-          <li class="fk">🔗 course_id</li>
-          <li>total_marks</li><li>passing_marks</li>
-        </ul>
-      </div>
-      <div class="er-table">
-        <h5>certificates</h5>
-        <ul>
-          <li class="pk">🔑 id</li>
-          <li class="fk">🔗 course_id</li><li class="fk">🔗 user_id</li>
-          <li>serial_number (UNIQUE)</li>
-          <li class="uk">★ (course,user)</li>
-        </ul>
-      </div>
-      <div class="er-table">
-        <h5>course_attendance</h5>
-        <ul>
-          <li class="pk">🔑 id</li>
-          <li class="fk">🔗 course_id</li><li class="fk">🔗 user_id</li>
-          <li>session_date</li><li>status</li>
-          <li class="uk">★ (course,user,date)</li>
-        </ul>
-      </div>
-    </div>
-
-    <div style="align-self:center;color:var(--muted);font-size:22px;padding:0 6px">←</div>
-
-    <div style="display:flex;flex-direction:column;gap:4px">
-      <div class="er-table">
-        <h5>quiz_questions</h5>
-        <ul>
-          <li class="pk">🔑 id</li>
-          <li class="fk">🔗 quiz_id</li>
-          <li>marks</li><li>question_type</li>
-        </ul>
-      </div>
-      <div class="er-table">
-        <h5>quiz_attempts</h5>
-        <ul>
-          <li class="pk">🔑 id</li>
-          <li class="fk">🔗 quiz_id</li><li class="fk">🔗 user_id</li>
-          <li>score</li><li>status</li>
-        </ul>
-      </div>
-      <div class="er-table">
-        <h5>assignment_submissions</h5>
-        <ul>
-          <li class="pk">🔑 id</li>
-          <li class="fk">🔗 assignment_id</li>
-          <li class="fk">🔗 student_id</li>
-          <li>score</li><li class="uk">★ (assign,student)</li>
-        </ul>
-      </div>
-    </div>
-
-    <div style="align-self:center;color:var(--muted);font-size:22px;padding:0 6px">←</div>
-
-    <div style="display:flex;flex-direction:column;gap:4px">
-      <div class="er-table">
-        <h5>quiz_options</h5>
-        <ul>
-          <li class="pk">🔑 id</li>
-          <li class="fk">🔗 question_id</li>
-          <li>is_correct</li>
-        </ul>
-      </div>
-      <div class="er-table">
-        <h5>quiz_attempt_answers</h5>
-        <ul>
-          <li class="pk">🔑 id</li>
-          <li class="fk">🔗 attempt_id</li>
-          <li class="fk">🔗 question_id</li>
-          <li class="fk">🔗 selected_option_id</li>
-          <li>correct</li>
-        </ul>
-      </div>
-      <div class="er-table">
-        <h5>password_reset_tokens</h5>
-        <ul>
-          <li class="pk">🔑 id</li>
-          <li class="fk">🔗 user_id</li>
-          <li>code</li><li>expires_at</li><li>used</li>
-        </ul>
-      </div>
-    </div>
-
+<h3>Package Map</h3>
+<div class="grid2">
+  <div class="card">
+    <h4>auth/</h4>
+    <ul>
+      <li><code>AuthController</code> — public login/register/refresh/logout endpoints</li>
+      <li><code>AuthService</code> — token generation, password hashing, rate limiting</li>
+      <li><code>TokenCleanupService</code> — nightly expired reset-code cleanup</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>config/</h4>
+    <ul>
+      <li><code>SecurityConfig</code> — which routes are public, JWT filter chain</li>
+      <li><code>JwtUtil</code> — sign/verify/parse JWT tokens</li>
+      <li><code>JwtAuthFilter</code> — reads Bearer token on each request</li>
+      <li><code>JwtRevocationService</code> — in-memory token blacklist</li>
+      <li><code>RateLimiter</code> — per-email attempt counter</li>
+      <li><code>AdminBootstrap</code> — creates admin account on first run</li>
+      <li><code>StartupSecretCheck</code> — warns about dev defaults at startup</li>
+      <li><code>SwaggerConfig</code> — all Swagger tags and bearer scheme</li>
+    </ul>
   </div>
 </div>
-<p style="font-size:12px;color:var(--muted)">🔑 = Primary key &nbsp;|&nbsp; 🔗 = Foreign key &nbsp;|&nbsp; ★ = Unique constraint</p>
-</section>
 
-<!-- ══ RELATIONSHIPS ══ -->
-<section id="db-relationships">
-<h2>Key Relationships</h2>
-<div class="table-wrap"><table>
-<thead><tr><th>From</th><th>To</th><th>Cardinality</th><th>Constraint</th></tr></thead>
-<tbody>
-<tr><td>courses</td><td>users (instructor)</td><td>Many→One</td><td>FK; nullable; cleared on user delete</td></tr>
-<tr><td>course_enrollments</td><td>courses + users</td><td>Many→One each</td><td>UNIQUE(course_id, user_id)</td></tr>
-<tr><td>quizzes</td><td>courses</td><td>Many→One</td><td>FK; cascade-deleted with course</td></tr>
-<tr><td>quiz_questions</td><td>quizzes</td><td>Many→One</td><td>FK; replaced wholesale on quiz update</td></tr>
-<tr><td>quiz_options</td><td>quiz_questions</td><td>Many→One</td><td>FK; exactly one is_correct=TRUE enforced in service</td></tr>
-<tr><td>quiz_attempts</td><td>quizzes + users</td><td>Many→One each</td><td>FK</td></tr>
-<tr><td>quiz_attempt_answers</td><td>attempt + question + option</td><td>Many→One each</td><td>FK; one per question per attempt</td></tr>
-<tr><td>certificates</td><td>courses + users</td><td>Many→One each</td><td>UNIQUE(course_id, user_id)</td></tr>
-<tr><td>course_attendance</td><td>courses + users</td><td>Many→One each</td><td>UNIQUE(course_id, user_id, session_date)</td></tr>
-<tr><td>assignments</td><td>courses</td><td>Many→One</td><td>FK; cascade-deleted with course</td></tr>
-<tr><td>assignment_submissions</td><td>assignments + users</td><td>Many→One each</td><td>UNIQUE(assignment_id, student_id)</td></tr>
-</tbody></table></div>
-</section>
 
-<!-- ══ MIGRATIONS ══ -->
-<section id="db-migrations">
-<h2>Flyway Migrations</h2>
-<div class="table-wrap"><table>
-<thead><tr><th>File</th><th>What it does</th></tr></thead>
-<tbody>
-<tr><td><code>V1__initial_schema.sql</code></td><td>Creates all 14 tables from scratch. Run once against an empty ngo_bms database. Uses <code>CREATE TABLE IF NOT EXISTS</code> so it is re-runnable safely.</td></tr>
-<tr><td><code>V2__remove_teacher_role.sql</code></td><td><code>UPDATE users SET role='INSTRUCTOR' WHERE role='TEACHER'</code>. Migrates any legacy TEACHER rows to INSTRUCTOR after the role consolidation.</td></tr>
-</tbody></table></div>
-<div class="info"><strong>How Flyway works</strong>On startup, Flyway checks a <code>flyway_schema_history</code> table. It runs any V*.sql files in <code>db/migration/</code> that have not yet been executed, in version order. <code>ddl-auto=validate</code> then confirms that the JPA entity definitions match the migrated schema. If they don't match, the app refuses to start.</div>
-</section>
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="layers">📚 Layers Explained</h2>
 
-<!-- ══ AUTH FLOW ══ -->
-<section id="auth-flow">
-<h2>Authentication Flow — End to End</h2>
+<h3>1 — Controller (HTTP layer)</h3>
+<p>Receives the HTTP request, checks WHO is allowed (<code>@PreAuthorize</code>), and hands work to a service. No business logic lives here.</p>
+<pre>@RestController
+@RequestMapping("/api/lms/courses")
+public class CourseController implements CourseControllerDocs {
 
-<h3>1. Login</h3>
-<div class="flow">
-  <div class="flow-box blue">Client<br/>POST /api/auth/login<br/>{email, password}</div>
-  <div class="flow-arrow">→</div>
-  <div class="flow-box yellow">AuthService.login()<br/>checks active flag<br/>BCrypt compare</div>
-  <div class="flow-arrow">→</div>
-  <div class="flow-box green">JwtUtil<br/>generateAccessToken()<br/>generateRefreshToken()</div>
-  <div class="flow-arrow">→</div>
-  <div class="flow-box blue">Client receives<br/>{token, refreshToken, user}</div>
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    @PostMapping
+    public ResponseEntity&lt;ApiResponse&lt;CourseResponse&gt;&gt; createCourse(
+            @Valid @RequestBody CourseRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Course created",
+                        courseService.createCourse(request)));
+    }
+}</pre>
+<div class="tip"><strong>Swagger docs</strong> live in <code>CourseControllerDocs</code> (a separate interface). The controller just <em>implements</em> it. springdoc reads <code>@Operation</code> annotations from the inherited methods automatically.</div>
+
+<h3>2 — Service (Business logic layer)</h3>
+<p>All rules live here. Every service has two files: an <strong>interface</strong> (the contract) and an <strong>Impl</strong> class (the actual code). Controllers depend only on the interface.</p>
+<pre>// Interface — just the method signatures
+public interface CourseService {
+    CourseResponse createCourse(CourseRequest request);
+    void deleteCourse(Long id);
+    // …
+}
+
+// Implementation — the rules
+@Service
+public class CourseServiceImpl implements CourseService {
+    @Override
+    @Transactional
+    public CourseResponse createCourse(CourseRequest request) {
+        // 1. Find the instructor
+        // 2. Check for duplicate title
+        // 3. Save and return
+    }
+}</pre>
+
+<h3>3 — Repository (Database layer)</h3>
+<p>Spring Data writes the SQL <em>for you</em> from the method name. You just declare the interface.</p>
+<pre>public interface CourseRepository extends JpaRepository&lt;Course, Long&gt; {
+
+    // Spring generates: SELECT * FROM courses WHERE status = ?
+    List&lt;Course&gt; findByStatus(String status);
+
+    // Spring generates: SELECT * FROM courses WHERE title ILIKE ? AND status = ?
+    Page&lt;Course&gt; findByTitleContainingIgnoreCaseAndStatus(
+            String keyword, String status, Pageable pageable);
+}</pre>
+
+<h3>4 — DTO (Data Transfer Objects)</h3>
+<p>DTOs are simple data containers. They are what the API accepts and returns. They are <em>never</em> the entity — this keeps the database schema private.</p>
+<div class="grid2">
+  <div class="card">
+    <h4>Request DTO</h4>
+    <p>What the client sends in the body. Has <code>@NotBlank</code>, <code>@NotNull</code> etc. for validation.</p>
+    <pre style="font-size:.82rem;">@Data
+public class CourseRequest {
+    @NotBlank
+    private String title;
+    private String status; // ACTIVE/DRAFT/ARCHIVED
+}</pre>
+  </div>
+  <div class="card">
+    <h4>Response DTO</h4>
+    <p>What the client gets back. Never includes sensitive fields like passwords.</p>
+    <pre style="font-size:.82rem;">@Data
+public class CourseResponse {
+    private Long id;
+    private String title;
+    private String status;
+    private long materialCount;
+}</pre>
+  </div>
 </div>
 
-<h3>2. Authenticated request</h3>
-<div class="flow">
-  <div class="flow-box blue">Client<br/>Authorization: Bearer &lt;token&gt;</div>
-  <div class="flow-arrow">→</div>
-  <div class="flow-box yellow">JwtAuthFilter<br/>validate sig + expiry<br/>check typ=access<br/>check revocation list</div>
-  <div class="flow-arrow">→</div>
-  <div class="flow-box purple">UserDetailsServiceImpl<br/>loadUserByUsername(email)<br/>checks active flag</div>
-  <div class="flow-arrow">→</div>
-  <div class="flow-box green">SecurityContext set<br/>Controller reached<br/>@PreAuthorize evaluated</div>
-</div>
+<h3>5 — Entity (JPA Model)</h3>
+<p>Maps directly to a database table. Uses annotations to describe the mapping.</p>
+<pre>@Entity
+@Table(name = "courses")
+public class Course extends BaseEntity {   // BaseEntity adds id, createdAt, updatedAt
 
-<h3>3. Token refresh</h3>
-<pre><code><span class="cm">// POST /api/auth/refresh</span>
-<span class="type">AuthService</span>.refresh(<span class="type">String</span> refreshToken) {
-    <span class="cm">// only tokens with typ=refresh are accepted here</span>
-    <span class="kw">if</span> (!jwtUtil.isTokenValid(token) || !jwtUtil.isRefreshToken(token))
-        <span class="kw">throw</span> BadRequestException
-    <span class="cm">// reload the user; check still active</span>
-    <span class="kw">return</span> buildAuthResponse(user, <span class="str">"Token refreshed."</span>)
-}</code></pre>
-</section>
+    @Column(nullable = false, length = 200)
+    private String title;
 
-<!-- ══ JWT ══ -->
-<section id="jwt">
-<h2>JWT Design</h2>
+    // FetchType.LAZY = don't load the instructor row until it's actually needed
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "instructor_id")
+    private User instructor;
+}</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="modules">📦 Modules</h2>
+
+<div class="grid2">
+
 <div class="card">
-<strong>Token structure (HS256)</strong>
-<pre><code>{
-  <span class="str">"sub"</span>: <span class="str">"user@example.com"</span>,   <span class="cm">// email = principal username</span>
-  <span class="str">"userId"</span>: <span class="num">42</span>,               <span class="cm">// DB id — avoids a lookup on the client</span>
-  <span class="str">"role"</span>: <span class="str">"STUDENT"</span>,           <span class="cm">// raw role string</span>
-  <span class="str">"typ"</span>: <span class="str">"access"</span>,             <span class="cm">// "access" or "refresh"</span>
-  <span class="str">"iat"</span>: <span class="num">1734400000</span>,
-  <span class="str">"exp"</span>: <span class="num">1734486400</span>            <span class="cm">// access = 24 h, refresh = 7 days</span>
-}</code></pre>
+  <h4>🔐 Auth</h4>
+  <ul>
+    <li>Login → access token (24h) + refresh token (7d)</li>
+    <li>Register → always creates STUDENT</li>
+    <li>Refresh → old token is <em>revoked</em> (rotation)</li>
+    <li>Logout → revokes both tokens immediately</li>
+    <li>Forgot/Reset password → 6-digit code, 15 min, emailed</li>
+    <li>Rate limited: 10 attempts per 60 seconds</li>
+  </ul>
 </div>
-<div class="table-wrap"><table>
-<thead><tr><th>Property</th><th>Value</th></tr></thead>
-<tbody>
-<tr><td>Algorithm</td><td>HMAC-SHA256 (HS256)</td></tr>
-<tr><td>Secret minimum</td><td>32 bytes; set via <code>JWT_SECRET</code> env var</td></tr>
-<tr><td>Access token TTL</td><td>24 hours (configurable: <code>JWT_EXPIRATION_MS</code>)</td></tr>
-<tr><td>Refresh token TTL</td><td>7 days (configurable: <code>JWT_REFRESH_EXPIRATION_MS</code>)</td></tr>
-<tr><td>Revocation</td><td>In-memory <code>ConcurrentHashMap</code> in <code>JwtRevocationService</code>. Activated on password change. Single-instance scope — use Redis for multi-node.</td></tr>
-<tr><td>DB reload</td><td>Every authenticated request reloads authorities from the DB via <code>UserDetailsServiceImpl.loadUserByUsername</code>. This costs one SELECT but ensures role changes and account deactivation take effect immediately.</td></tr>
-</tbody></table></div>
 
-<div class="warn"><strong>⚠ Security note</strong>The access token cannot be revoked until expiry (24 h) unless the caller changes their password. For tighter revocation, reduce TTL or store issued tokens in Redis.</div>
-</section>
-
-<!-- ══ RBAC ══ -->
-<section id="rbac">
-<h2>Roles &amp; Permissions (RBAC)</h2>
-<h3>Three roles</h3>
-<div class="card-grid">
-  <div class="card"><h4>ADMIN</h4><p>Full system access. Created via <code>AdminBootstrap</code> on first startup or by another admin at <code>POST /api/users</code>.</p></div>
-  <div class="card"><h4>INSTRUCTOR</h4><p>Can create/edit courses, quizzes, assignments, materials, record attendance, issue certificates. Cannot manage user accounts.</p></div>
-  <div class="card"><h4>STUDENT</h4><p>Can enrol, attempt quizzes, submit assignments, view own attendance and certificates. Cannot access staff data.</p></div>
+<div class="card">
+  <h4>👤 Users</h4>
+  <ul>
+    <li>Admin CRUD — create any role, deactivate accounts</li>
+    <li>Self-service: <code>GET/PUT /api/users/me</code></li>
+    <li>Roles: <code>ADMIN</code>, <code>INSTRUCTOR</code>, <code>STUDENT</code></li>
+    <li>Delete is FK-safe — cleans 11 related tables</li>
+  </ul>
 </div>
-<div class="info"><strong>Legacy mapping</strong>The MANAGER spelling is accepted as an alias for ADMIN; any other unknown value is rejected with HTTP 400. The former TEACHER role was consolidated into INSTRUCTOR and any existing TEACHER rows are migrated by V2 on first startup.</div>
 
-<h3>Permission matrix</h3>
-<div class="table-wrap"><table class="role-matrix">
-<thead><tr><th>Operation</th><th>ADMIN</th><th>INSTRUCTOR</th><th>STUDENT</th></tr></thead>
-<tbody>
-<tr><td>Create / edit / delete users</td><td class="chk">✔</td><td class="cross">✘</td><td class="cross">✘</td></tr>
-<tr><td>View own profile / change own name</td><td class="chk">✔</td><td class="chk">✔</td><td class="chk">✔</td></tr>
-<tr><td>Change own password</td><td class="chk">✔</td><td class="chk">✔</td><td class="chk">✔</td></tr>
-<tr><td>Create / edit / delete courses</td><td class="chk">✔</td><td class="chk">✔</td><td class="cross">✘</td></tr>
-<tr><td>Read courses (all)</td><td class="chk">✔</td><td class="chk">✔</td><td class="chk">✔</td></tr>
-<tr><td>Upload / edit / delete materials</td><td class="chk">✔</td><td class="chk">✔</td><td class="cross">✘</td></tr>
-<tr><td>Download material (must be enrolled)</td><td class="chk">✔</td><td class="chk">✔</td><td class="chk">enrolled</td></tr>
-<tr><td>Create / edit / delete quizzes</td><td class="chk">✔</td><td class="chk">✔</td><td class="cross">✘</td></tr>
-<tr><td>Start / submit quiz attempt</td><td class="chk">✔</td><td class="chk">✔</td><td class="chk">enrolled</td></tr>
-<tr><td>See answer key on quiz</td><td class="chk">✔</td><td class="chk">✔</td><td class="cross">✘</td></tr>
-<tr><td>Create / edit assignments</td><td class="chk">✔</td><td class="chk">✔</td><td class="cross">✘</td></tr>
-<tr><td>Submit assignment</td><td class="chk">✔</td><td class="chk">✔</td><td class="chk">✔</td></tr>
-<tr><td>Grade submissions</td><td class="chk">✔</td><td class="chk">✔</td><td class="cross">✘</td></tr>
-<tr><td>Mark attendance</td><td class="chk">✔</td><td class="chk">✔</td><td class="cross">✘</td></tr>
-<tr><td>View own attendance</td><td class="chk">✔</td><td class="chk">✔</td><td class="chk">self only</td></tr>
-<tr><td>Issue certificates</td><td class="chk">✔</td><td class="chk">✔</td><td class="cross">✘</td></tr>
-<tr><td>View own certificates</td><td class="chk">✔</td><td class="chk">✔</td><td class="chk">self only</td></tr>
-<tr><td>Verify certificate (public)</td><td class="chk">✔</td><td class="chk">✔</td><td class="chk">✔ (no token)</td></tr>
-<tr><td>View dashboard</td><td class="chk">✔</td><td class="chk">✔</td><td class="cross">✘</td></tr>
-<tr><td>Enrol / unenrol</td><td class="chk">✔</td><td class="chk">✔</td><td class="chk">self only</td></tr>
-<tr><td>Update enrolment status</td><td class="chk">✔</td><td class="chk">✔</td><td class="cross">✘</td></tr>
-</tbody></table></div>
-</section>
-
-<!-- ══ SECURITY CONFIG ══ -->
-<section id="security-config">
-<h2>Security Configuration</h2>
-<h3>Public endpoints (no token required)</h3>
-<div class="table-wrap"><table>
-<thead><tr><th>Pattern</th><th>Reason</th></tr></thead>
-<tbody>
-<tr><td>OPTIONS /**</td><td>CORS preflight must bypass the filter chain</td></tr>
-<tr><td>GET /v3/api-docs/**, /swagger-ui/**</td><td>OpenAPI documentation</td></tr>
-<tr><td>GET /api/lms/certificates/verify/**</td><td>Public employer verification by serial UUID</td></tr>
-<tr><td>POST /api/auth/login</td><td>Get first token</td></tr>
-<tr><td>POST /api/auth/register</td><td>STUDENT self-registration</td></tr>
-<tr><td>POST /api/auth/refresh</td><td>Exchange refresh token for new pair</td></tr>
-<tr><td>POST /api/auth/forgot-password</td><td>Initiate password reset (no account needed)</td></tr>
-<tr><td>POST /api/auth/reset-password</td><td>Consume reset code (no account needed)</td></tr>
-</tbody></table></div>
-
-<h3>Enforcement layers</h3>
-<ol>
-  <li><strong>JwtAuthFilter</strong> — rejects tokens that are expired, malformed, wrong type (refresh used as access), or revoked.</li>
-  <li><strong>SecurityConfig.authorizeHttpRequests</strong> — anything not in the public list requires <code>authenticated()</code>.</li>
-  <li><strong>@PreAuthorize on controllers</strong> — fine-grained role checks (e.g., <code>hasRole('ADMIN')</code>, <code>hasAnyRole('ADMIN','INSTRUCTOR')</code>).</li>
-  <li><strong>Service-layer guards</strong> — student binding (users can only act on their own id), enrolment prerequisite for quiz attempts, submission ownership on grade.</li>
-</ol>
-</section>
-
-<!-- ══ PASSWORD RESET ══ -->
-<section id="password-reset">
-<h2>Password Reset Flow</h2>
-<div class="flow">
-  <div class="flow-box blue">POST /api/auth/forgot-password<br/>{email}</div>
-  <div class="flow-arrow">→</div>
-  <div class="flow-box yellow">AuthService<br/>generates 6-digit code<br/>stores in DB (15 min TTL)</div>
-  <div class="flow-arrow">→</div>
-  <div class="flow-box purple">Returns code in<br/>response.data<br/>(production: send via email)</div>
+<div class="card">
+  <h4>📚 Courses</h4>
+  <ul>
+    <li>Statuses: <code>ACTIVE</code>, <code>DRAFT</code>, <code>ARCHIVED</code></li>
+    <li>Students only see ACTIVE — in list, search, and by-instructor</li>
+    <li>Instructors can only edit/delete their OWN courses</li>
+    <li>Delete cascades through 12 related tables</li>
+  </ul>
 </div>
-<div class="flow" style="margin-top:8px">
-  <div class="flow-box blue">POST /api/auth/reset-password<br/>{code, newPassword}</div>
-  <div class="flow-arrow">→</div>
-  <div class="flow-box yellow">AuthService<br/>finds token (unused + not expired)<br/>sets new BCrypt password<br/>marks token used</div>
-  <div class="flow-arrow">→</div>
-  <div class="flow-box green">200 OK<br/>"Password has been reset"</div>
+
+<div class="card">
+  <h4>📋 Enrollments</h4>
+  <ul>
+    <li>Statuses: <code>ENROLLED</code> → <code>COMPLETED</code> or <code>DROPPED</code></li>
+    <li>Soft delete: drop sets status, never deletes the row</li>
+    <li>Re-enroll after drop reactivates the same row (unique constraint)</li>
+    <li>Students always self-enroll (userId overwritten from JWT)</li>
+  </ul>
 </div>
-<div class="warn"><strong>⚠ Production note</strong>Currently the 6-digit code is returned directly in the API response (<code>data</code> field). In production, replace <code>AuthService.forgotPassword()</code> with an email/SMS delivery call and remove the code from the response body.</div>
-</section>
 
-<!-- ══ API AUTH ══ -->
-<section id="api-auth">
-<h2>API — Authentication</h2>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/auth/login</div><div class="ep-desc">Email + password → {token, refreshToken, user}. Identical error for wrong password, unknown email, and deactivated account (prevents enumeration).</div></div><span class="ep-lock">🔓 public</span></div>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/auth/register</div><div class="ep-desc">Self-registration. Always creates a STUDENT account. Returns tokens immediately.</div></div><span class="ep-lock">🔓 public</span></div>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/auth/refresh</div><div class="ep-desc">Exchange a refresh token for a new access + refresh pair. Refresh tokens are single-role and cannot call API endpoints directly.</div></div><span class="ep-lock">🔓 public</span></div>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/auth/forgot-password</div><div class="ep-desc">Issue a 6-digit reset code valid for 15 minutes. Returns same message for known and unknown emails.</div></div><span class="ep-lock">🔓 public</span></div>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/auth/reset-password</div><div class="ep-desc">Consume the code, set a new password. Code is single-use.</div></div><span class="ep-lock">🔓 public</span></div>
-<div class="endpoint put"><span class="method put">PUT</span><div><div class="ep-path">/api/auth/password</div><div class="ep-desc">Change own password. Requires the current password. The presented access token is revoked on success.</div></div><span class="ep-lock">🔒 any role</span></div>
-</section>
+<div class="card">
+  <h4>📁 Materials</h4>
+  <ul>
+    <li>Two types: URL link or uploaded file</li>
+    <li>Files stored with UUID names (no overwrite risk)</li>
+    <li>Path traversal blocked in <code>MaterialStorageService</code></li>
+    <li>Students must be enrolled to download</li>
+    <li>File deleted from disk when material is deleted</li>
+    <li>Enrolled students notified on both URL and upload creation</li>
+  </ul>
+</div>
 
-<!-- ══ API USERS ══ -->
-<section id="api-users">
-<h2>API — Users &amp; Profile</h2>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/users</div><div class="ep-desc">Paged list. Params: ?role=, ?page=, ?size=, ?sort=. Role filter accepts ADMIN, INSTRUCTOR, STUDENT (also MANAGER legacy).</div></div><span class="ep-lock">🔒 ADMIN</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/users/instructors</div><div class="ep-desc">All INSTRUCTOR accounts.</div></div><span class="ep-lock">🔒 ADMIN</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/users/{id}</div><div class="ep-desc">Single account by id.</div></div><span class="ep-lock">🔒 ADMIN</span></div>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/users</div><div class="ep-desc">Create account with explicit role. Requires password meeting complexity rules.</div></div><span class="ep-lock">🔒 ADMIN</span></div>
-<div class="endpoint put"><span class="method put">PUT</span><div><div class="ep-path">/api/users/{id}</div><div class="ep-desc">Partial update — only supplied fields change. Role, email, active flag changeable here.</div></div><span class="ep-lock">🔒 ADMIN</span></div>
-<div class="endpoint delete"><span class="method delete">DEL</span><div><div class="ep-path">/api/users/{id}</div><div class="ep-desc">Delete account plus all quiz answers, attempts, enrollments, attendance, certificates and submission records. Clears instructor link on courses.</div></div><span class="ep-lock">🔒 ADMIN</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/users/me</div><div class="ep-desc">Own profile (all roles).</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint put"><span class="method put">PUT</span><div><div class="ep-path">/api/users/me</div><div class="ep-desc">Update own fullName and phoneNumber only. Email/role changes go through the ADMIN endpoint.</div></div><span class="ep-lock">🔒 any role</span></div>
-</section>
+<div class="card">
+  <h4>❓ Quizzes</h4>
+  <ul>
+    <li>SINGLE_CHOICE and TRUE_FALSE question types</li>
+    <li>Answer key hidden from students (<code>isCorrect</code> stripped)</li>
+    <li>Auto-graded on submit — score stored per attempt</li>
+    <li>Duration limit enforced; retakesAllowed flag</li>
+    <li>Must be enrolled to start an attempt</li>
+  </ul>
+</div>
 
-<!-- ══ API COURSES ══ -->
-<section id="api-courses">
-<h2>API — Courses</h2>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/courses</div><div class="ep-desc">Paged list. Params: ?status=, ?search= (title keyword, overrides status), ?page=, ?size=, ?sort=.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/courses/{id}</div><div class="ep-desc">Single course with material and quiz counts.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/courses/instructor/{instructorId}</div><div class="ep-desc">All courses for one instructor.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/lms/courses</div><div class="ep-desc">Create course. Rejects duplicate title for the same instructor. Status defaults to ACTIVE.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint put"><span class="method put">PUT</span><div><div class="ep-path">/api/lms/courses/{id}</div><div class="ep-desc">Update course. Duplicate-title check excludes the course itself.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint delete"><span class="method delete">DEL</span><div><div class="ep-path">/api/lms/courses/{id}</div><div class="ep-desc">Cascade delete: answers → attempts → options/questions → quizzes → materials → enrollments → attendance → certificates → submissions → assignments → course.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-</section>
+<div class="card">
+  <h4>📝 Assignments</h4>
+  <ul>
+    <li>OPEN → CLOSED or ARCHIVED lifecycle</li>
+    <li>Submit text, URL, or upload a file (<code>/submit-file</code>)</li>
+    <li>Due-date enforced on submit</li>
+    <li>Re-submit updates the same row (upsert)</li>
+    <li>Staff grade with score + feedback → status becomes GRADED</li>
+  </ul>
+</div>
 
-<!-- ══ API ENROLLMENTS ══ -->
-<section id="api-enrollments">
-<h2>API — Enrollments</h2>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/enrollments/course/{courseId}</div><div class="ep-desc">All enrollments for a course.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/enrollments/user/{userId}</div><div class="ep-desc">Student sees own only; staff sees any.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/lms/enrollments</div><div class="ep-desc">Enrol. Students are bound to their own id (body userId ignored). Re-enrolment after a drop reactivates the existing row.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint patch"><span class="method patch">PTCH</span><div><div class="ep-path">/api/lms/enrollments/{id}/status</div><div class="ep-desc">Move to ENROLLED / COMPLETED / DROPPED. COMPLETED stamps the completion_date.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint delete"><span class="method delete">DEL</span><div><div class="ep-path">/api/lms/enrollments/{id}</div><div class="ep-desc">Soft-delete: sets status=DROPPED, preserves history. Students can only drop their own enrollment.</div></div><span class="ep-lock">🔒 any role</span></div>
-</section>
+<div class="card">
+  <h4>🗓️ Attendance</h4>
+  <ul>
+    <li>Statuses: <code>PRESENT</code>, <code>ABSENT</code>, <code>LATE</code>, <code>EXCUSED</code></li>
+    <li>Upsert: mark same student/date twice = update, not duplicate</li>
+    <li>Unique constraint: (course, user, session_date)</li>
+    <li>Attendance rate = (PRESENT+LATE) / total × 100</li>
+  </ul>
+</div>
 
-<!-- ══ API MATERIALS ══ -->
-<section id="api-materials">
-<h2>API — Course Materials</h2>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/materials</div><div class="ep-desc">Paged list with optional ?type= filter.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/materials/course/{courseId}</div><div class="ep-desc">All materials for one course. Optional ?type= filter.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/materials/files/{id}</div><div class="ep-desc">Download stored file bytes. Students must be enrolled in the material's course.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/lms/materials</div><div class="ep-desc">Register a material from an external URL.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/lms/materials/upload</div><div class="ep-desc">Multipart file upload. File stored under UUID name in app.upload.dir. Max 50 MB. Supported: pdf, doc, docx, ppt, pptx, xls, xlsx, png, jpg, jpeg, gif, mp4, mp3, zip, txt, csv.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint put"><span class="method put">PUT</span><div><div class="ep-path">/api/lms/materials/{id}</div><div class="ep-desc">Update material metadata.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint delete"><span class="method delete">DEL</span><div><div class="ep-path">/api/lms/materials/{id}</div><div class="ep-desc">Deletes the DB record. The stored file on disk is NOT deleted automatically.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-</section>
+<div class="card">
+  <h4>🏆 Certificates</h4>
+  <ul>
+    <li>Requires enrollment status = COMPLETED</li>
+    <li>One per course per student (unique constraint + pre-check)</li>
+    <li>Serial number = UUID (e.g. <code>a3f7-be91-...</code>)</li>
+    <li>Public verify: <code>GET /api/lms/certificates/verify/{serial}</code></li>
+    <li>PDF download: <code>GET /api/lms/certificates/{id}/download</code></li>
+  </ul>
+</div>
 
-<!-- ══ API QUIZZES ══ -->
-<section id="api-quizzes">
-<h2>API — Quizzes &amp; Attempts</h2>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/quizzes</div><div class="ep-desc">Paged list. Optional ?type= filter.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/quizzes/{id}</div><div class="ep-desc">Quiz detail with questions. Staff receive answer key (is_correct flags); students do not.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/lms/quizzes</div><div class="ep-desc">Create quiz with questions and options. Validates: ≥2 options per question, exactly 1 correct, question marks ≤ total marks, type ∈ {SINGLE_CHOICE, TRUE_FALSE}.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint put"><span class="method put">PUT</span><div><div class="ep-path">/api/lms/quizzes/{id}</div><div class="ep-desc">Update. Supplying questions array replaces all existing questions, options and answer-history records.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint delete"><span class="method delete">DEL</span><div><div class="ep-path">/api/lms/quizzes/{id}</div><div class="ep-desc">Delete quiz with all answers, attempts, options and questions.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/lms/quizzes/attempts/start</div><div class="ep-desc">Start attempt. Student must be enrolled. Only one IN_PROGRESS attempt allowed. Retake requires quiz.retakesAllowed=true.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/lms/quizzes/attempts/submit</div><div class="ep-desc">Submit attempt. Enforces duration window. Persists every answer row for auditing. Returns scored result.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/quizzes/attempts</div><div class="ep-desc">All attempts across all quizzes.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/quizzes/{quizId}/attempts</div><div class="ep-desc">All attempts for one quiz.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/quizzes/attempts/user/{userId}</div><div class="ep-desc">Student sees own only.</div></div><span class="ep-lock">🔒 any role</span></div>
-</section>
+<div class="card">
+  <h4>💬 Discussions</h4>
+  <ul>
+    <li>Thread belongs to a course (always) + optionally an assignment</li>
+    <li>Any authenticated user can create a thread or post</li>
+    <li>Delete: thread owner or staff only (data check, not role check)</li>
+    <li>Posts are intentionally not editable (history stays honest)</li>
+  </ul>
+</div>
 
-<!-- ══ API ASSIGNMENTS ══ -->
-<section id="api-assignments">
-<h2>API — Assignments</h2>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/assignments/course/{courseId}</div><div class="ep-desc">Paged list of assignments for a course.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/assignments/{id}</div><div class="ep-desc">Single assignment with submission count.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/lms/assignments</div><div class="ep-desc">Create assignment. Status: OPEN (default) / CLOSED / ARCHIVED.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint put"><span class="method put">PUT</span><div><div class="ep-path">/api/lms/assignments/{id}</div><div class="ep-desc">Update assignment.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint delete"><span class="method delete">DEL</span><div><div class="ep-path">/api/lms/assignments/{id}</div><div class="ep-desc">Delete assignment and all submissions.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/lms/assignments/{assignmentId}/submit</div><div class="ep-desc">Submit or re-submit. Blocked if past due date or status ≠ OPEN. Must supply text or file URL.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/assignments/{assignmentId}/my-submission</div><div class="ep-desc">Own submission for one assignment.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/assignments/{assignmentId}/submissions</div><div class="ep-desc">All submissions (staff only).</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/assignments/submissions/student/{studentId}</div><div class="ep-desc">All submissions for one student. Students see own only.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint put"><span class="method put">PUT</span><div><div class="ep-path">/api/lms/assignments/submissions/{submissionId}/grade</div><div class="ep-desc">Grade a submission. Score must not exceed assignment maxScore. Status moves to GRADED.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-</section>
+<div class="card">
+  <h4>🔔 Notifications</h4>
+  <ul>
+    <li>Created automatically: enrolled, graded, certificate, material added</li>
+    <li>Deadline scanner runs every hour (<code>@Scheduled</code>)</li>
+    <li>Endpoints: list, unread count, mark read, mark all read</li>
+  </ul>
+</div>
 
-<!-- ══ API ATTENDANCE ══ -->
-<section id="api-attendance">
-<h2>API — Attendance</h2>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/lms/attendance</div><div class="ep-desc">Mark or update attendance. Statuses: PRESENT / ABSENT / LATE / EXCUSED. Student must be enrolled. Duplicate mark updates the row (upsert).</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/attendance/course/{courseId}</div><div class="ep-desc">Full history for a course.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/attendance/course/{courseId}/date/{sessionDate}</div><div class="ep-desc">Records for one specific session date (ISO format: yyyy-MM-dd).</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/attendance/course/{courseId}/rate</div><div class="ep-desc">Returns {attendanceRate: N}. PRESENT + LATE / total × 100.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/attendance/user/{userId}</div><div class="ep-desc">Student sees own only.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/attendance/my</div><div class="ep-desc">Own attendance history (shortcut).</div></div><span class="ep-lock">🔒 any role</span></div>
-</section>
+<div class="card">
+  <h4>📊 Dashboards</h4>
+  <ul>
+    <li><strong>Staff:</strong> <code>GET /api/lms/dashboard</code> — org-wide counts + rates</li>
+    <li><strong>Student:</strong> <code>GET /api/lms/my-dashboard</code> — personal progress</li>
+    <li>Student dashboard: enrollments, deadlines, quiz results, attendance, certificates</li>
+  </ul>
+</div>
 
-<!-- ══ API CERTIFICATES ══ -->
-<section id="api-certificates">
-<h2>API — Certificates</h2>
-<div class="endpoint post"><span class="method post">POST</span><div><div class="ep-path">/api/lms/certificates</div><div class="ep-desc">Issue certificate. Requires enrolment status = COMPLETED. One per (course, student). Serial number is a server-generated UUID.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/certificates/verify/{serialNumber}</div><div class="ep-desc">Public verification by UUID serial. No token required. Employers use this to validate certificates.</div></div><span class="ep-lock">🔓 public</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/certificates/course/{courseId}</div><div class="ep-desc">All certificates for a course.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/certificates/user/{userId}</div><div class="ep-desc">Student sees own only.</div></div><span class="ep-lock">🔒 any role</span></div>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/certificates/my</div><div class="ep-desc">Own certificates (shortcut).</div></div><span class="ep-lock">🔒 any role</span></div>
-</section>
+</div><!-- /grid2 -->
 
-<!-- ══ API DASHBOARD ══ -->
-<section id="api-dashboard">
-<h2>API — Dashboard</h2>
-<div class="endpoint get"><span class="method get">GET</span><div><div class="ep-path">/api/lms/dashboard</div><div class="ep-desc">Staff aggregates: totalCourses, activeCourses, totalStudents, totalTeachers (INSTRUCTOR count), totalMaterials, totalQuizzes, totalAssignments, totalCertificates, attendanceRate (%), averageCompletionRate (%), assessmentPassRate (%), recent 3 quiz completions, full course list.</div></div><span class="ep-lock">🔒 ADMIN/INSTRUCTOR</span></div>
-</section>
 
-<!-- ══ FILE INDEX ══ -->
-<section id="file-index">
-<h2>Important File Index</h2>
-<div class="table-wrap"><table>
-<thead><tr><th>File</th><th>Responsibility</th></tr></thead>
-<tbody>
-<tr><td><code>BackendApplication.java</code></td><td>Entry point; @SpringBootApplication triggers component scan</td></tr>
-<tr><td><code>SecurityConfig.java</code></td><td>Filter chain, public routes, method security switch (@EnableMethodSecurity)</td></tr>
-<tr><td><code>JwtUtil.java</code></td><td>HS256 token mint and null-safe claim extraction</td></tr>
-<tr><td><code>JwtAuthFilter.java</code></td><td>Per-request Bearer token validation and SecurityContext population</td></tr>
-<tr><td><code>JwtRevocationService.java</code></td><td>In-memory deny-list; pruned lazily by expiry</td></tr>
-<tr><td><code>UserDetailsServiceImpl.java</code></td><td>Loads principal from DB; enforces active flag; maps role to ROLE_ authority</td></tr>
-<tr><td><code>SecurityUtils.java</code></td><td>Static helpers: currentEmail(), hasAnyRole(), isStaff(), isStudent()</td></tr>
-<tr><td><code>WebConfig.java</code></td><td>CorsConfigurationSource bean; origins from CORS_ALLOWED_ORIGINS env var</td></tr>
-<tr><td><code>AdminBootstrap.java</code></td><td>CommandLineRunner; creates first ADMIN if email absent; logs warning for default password</td></tr>
-<tr><td><code>OpenApiConfig.java</code></td><td>Swagger UI title, server URL, global bearerAuth security scheme</td></tr>
-<tr><td><code>BaseEntity.java</code></td><td>@MappedSuperclass: id + createdAt (@PrePersist) + updatedAt (@PreUpdate)</td></tr>
-<tr><td><code>ApiResponse.java</code></td><td>Universal response envelope: {success, message, data, timestamp}</td></tr>
-<tr><td><code>PagedResponse.java</code></td><td>Pagination envelope: {content, page, size, totalElements, totalPages, hasNext}</td></tr>
-<tr><td><code>Paging.java</code></td><td>Builds Pageable from page/size/sort params with sort-property whitelist</td></tr>
-<tr><td><code>GlobalExceptionHandler.java</code></td><td>Maps all exceptions to ApiResponse; logs unexpected ones server-side only</td></tr>
-<tr><td><code>AuthService.java</code></td><td>Login, register, refresh, forgotPassword, resetPassword, changePassword</td></tr>
-<tr><td><code>UserService.java</code></td><td>Admin CRUD + getMyProfile/updateMyProfile; FK-safe deleteUser cascade</td></tr>
-<tr><td><code>CurrentUserService.java</code></td><td>Resolves JWT email → User entity; throws AccessDeniedException if absent</td></tr>
-<tr><td><code>CourseServiceImpl.java</code></td><td>Paged listing, keyword search, duplicate-title check, FK-safe cascade delete</td></tr>
-<tr><td><code>QuizServiceImpl.java</code></td><td>Quiz authoring validation, enrollment prerequisite, duration enforcement, grading, answer persistence</td></tr>
-<tr><td><code>MaterialStorageService.java</code></td><td>UUID-named file store; path-traversal protection; extension allowlist</td></tr>
-<tr><td><code>CourseMaterialServiceImpl.java</code></td><td>Material CRUD + upload (storedFileName persisted) + enrollment-gated download</td></tr>
-<tr><td><code>AssignmentServiceImpl.java</code></td><td>Assignment CRUD, due-date + status gate on submit, re-submission upsert, score-cap grading</td></tr>
-<tr><td><code>AttendanceServiceImpl.java</code></td><td>Upsert mark, enrollment check, rate calculation</td></tr>
-<tr><td><code>CertificateServiceImpl.java</code></td><td>Issue (COMPLETED enrolment required, one-per-student), UUID serial, public verify</td></tr>
-<tr><td><code>LmsDashboardServiceImpl.java</code></td><td>Aggregates all metrics; loads quizzes/attempts once and builds pass-rate map in a single pass</td></tr>
-<tr><td><code>V1__initial_schema.sql</code></td><td>Creates all 14 tables; run once by Flyway on a fresh database</td></tr>
-<tr><td><code>V2__remove_teacher_role.sql</code></td><td>Migrates TEACHER → INSTRUCTOR; run once by Flyway on first post-consolidation boot</td></tr>
-</tbody></table></div>
-</section>
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="security">🔒 Security Model</h2>
 
-<!-- ══ COMMON PATTERNS ══ -->
-<section id="common-patterns">
-<h2>Common Programming Patterns</h2>
+<h3>How JWT works in this project</h3>
+<pre>Client                        Server
+  │                              │
+  │  POST /api/auth/login        │
+  │─────────────────────────────▶│  Checks email+password (BCrypt)
+  │                              │
+  │  { token, refreshToken }     │
+  │◀─────────────────────────────│  Signs two JWTs: 24h access + 7d refresh
+  │                              │
+  │  GET /api/lms/courses        │
+  │  Authorization: Bearer token │
+  │─────────────────────────────▶│  JwtAuthFilter decodes token, loads user from DB
+  │                              │  SecurityContext now holds the authenticated user
+  │  200 OK + courses            │
+  │◀─────────────────────────────│  Controller returns data</pre>
 
-<h3>ApiResponse envelope</h3>
-<pre><code><span class="cm">// Every successful endpoint:</span>
-<span class="kw">return</span> <span class="type">ResponseEntity</span>.ok(<span class="type">ApiResponse</span>.success(<span class="str">"Course created"</span>, courseResponse));
+<h3>Three levels of access control</h3>
+<table>
+  <tr><th>Level</th><th>Where</th><th>Example</th></tr>
+  <tr><td>Route-level</td><td><code>SecurityConfig</code></td><td><code>/api/auth/**</code> is public; everything else needs a token</td></tr>
+  <tr><td>Role-level</td><td><code>@PreAuthorize</code> on the method</td><td><code>@PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")</code></td></tr>
+  <tr><td>Data-level</td><td>Service code</td><td>Student can only see their own submission; instructor can only edit their own course</td></tr>
+</table>
 
-<span class="cm">// Every error (from GlobalExceptionHandler):</span>
-<span class="kw">return</span> <span class="type">ResponseEntity</span>.status(<span class="type">HttpStatus</span>.NOT_FOUND)
-    .body(<span class="type">ApiResponse</span>.error(<span class="str">"Course not found with id: 42"</span>));</code></pre>
+<div class="warn"><strong>Important:</strong> Data-level checks (who owns this row?) must be done in the service by loading the entity and comparing IDs. <code>@PreAuthorize</code> alone cannot do this because it only knows the caller's role, not what they own.</div>
 
-<h3>@PreAuthorize for role guards</h3>
-<pre><code><span class="ann">@PreAuthorize</span>(<span class="str">"hasRole('ADMIN')"</span>)             <span class="cm">// entire UserController class</span>
-<span class="ann">@PreAuthorize</span>(<span class="str">"hasAnyRole('ADMIN','INSTRUCTOR')"</span>) <span class="cm">// staff-only methods</span></code></pre>
+<h3>Token lifecycle</h3>
+<table>
+  <tr><th>Event</th><th>What happens</th></tr>
+  <tr><td>Login</td><td>New access + refresh token issued. Rate-limit counter reset.</td></tr>
+  <tr><td>Refresh</td><td>Old refresh token is revoked. New pair issued.</td></tr>
+  <tr><td>Logout</td><td>Both tokens added to the in-memory blacklist.</td></tr>
+  <tr><td>Password change</td><td>Current access token is revoked.</td></tr>
+  <tr><td>Token expires</td><td>JwtRevocationService prunes expired entries automatically.</td></tr>
+</table>
 
-<h3>Student self-binding</h3>
-<pre><code><span class="cm">// In QuizController.startAttempt():</span>
-<span class="kw">if</span> (<span class="type">SecurityUtils</span>.isStudent()) {
-    <span class="type">User</span> current = currentUserService.requireCurrentUser();
-    request.setUserId(current.getId()); <span class="cm">// override body userId</span>
-}</code></pre>
+<h3>Rate Limiter</h3>
+<p><code>RateLimiter</code> in <code>config/</code> blocks an email after 10 failures in 60 seconds. Applied to:</p>
+<ul>
+  <li><code>/login</code> — keyed by email</li>
+  <li><code>/register</code> — keyed by <code>register:{email}</code></li>
+  <li><code>/forgot-password</code> — keyed by <code>reset:{email}</code></li>
+</ul>
 
-<h3>Pagination with sort whitelist</h3>
-<pre><code><span class="cm">// Controller:</span>
-<span class="type">Pageable</span> pageable = <span class="type">Paging</span>.pageable(page, size, sort, SORTABLE_PROPERTIES);
-<span class="cm">// SORTABLE_PROPERTIES = Set.of("id","title","createdAt","updatedAt")
-// Unknown sort columns fall back to unsorted (never error 400)</span></code></pre>
 
-<h3>FK-safe cascade delete (manual)</h3>
-<pre><code><span class="cm">// CourseServiceImpl.deleteCourse() — order matters:</span>
-answerRepository.deleteByQuizId(quiz.getId());   <span class="cm">// deepest first</span>
-attemptRepository.deleteByQuizId(quiz.getId());
-optionRepository.deleteByQuestionId(q.getId());
-questionRepository.deleteByQuizId(quiz.getId());
-quizRepository.deleteByCourseId(id);
-materialRepository.deleteByCourseId(id);
-enrollmentRepository.deleteByCourseId(id);
-attendanceRepository.deleteByCourseId(id);
-certificateRepository.deleteByCourseId(id);
-courseRepository.delete(course);</code></pre>
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="database">🗄️ Database Schema</h2>
 
-<h3>Grouped count projection (no N+1)</h3>
-<pre><code><span class="cm">// CourseRepository — one JPQL query for all courses:</span>
-<span class="ann">@Query</span>(<span class="str">"select c.id, (select count(m) from CourseMaterial m where m.course.id = c.id), "</span> +
-       <span class="str">"(select count(q) from Quiz q where q.course.id = c.id) from Course c"</span>)
-<span class="type">List</span>&lt;<span class="type">Object</span>[]&gt; countChildrenPerCourse();</code></pre>
+<h3>Flyway migrations (run in order)</h3>
+<table>
+  <tr><th>File</th><th>What it creates</th></tr>
+  <tr><td><code>V1__initial_schema.sql</code></td><td>All original tables: users, courses, enrollments, materials, quizzes, questions, options, attempts, answers, attendance, certificates, assignments, submissions</td></tr>
+  <tr><td><code>V2__remove_teacher_role.sql</code></td><td>Renames any TEACHER roles to INSTRUCTOR</td></tr>
+  <tr><td><code>V3__add_missing_tables.sql</code></td><td>Adds <code>stored_file_name</code> column, <code>retakes_allowed</code>, <code>password_reset_tokens</code></td></tr>
+  <tr><td><code>V4__add_discussions.sql</code></td><td>Adds <code>discussion_threads</code> and <code>discussion_posts</code></td></tr>
+  <tr><td><code>V5__add_notifications.sql</code></td><td>Adds <code>notifications</code> with index on (user_id, read)</td></tr>
+</table>
 
-<h3>Flyway + ddl-auto=validate</h3>
-<pre><code><span class="cm"># application.properties</span>
-spring.jpa.hibernate.ddl-auto=<span class="str">validate</span>  <span class="cm"># Hibernate checks schema, never alters</span>
-<span class="cm"># Flyway runs db/migration/V*.sql in version order on startup</span></code></pre>
-</section>
+<h3>Entity relationships (simplified ER)</h3>
+<pre>users
+ ├── courses (instructor_id → users.id)
+ │    ├── course_materials
+ │    ├── course_enrollments (user_id → users.id)
+ │    ├── quizzes
+ │    │    ├── quiz_questions
+ │    │    │    └── quiz_options
+ │    │    └── quiz_attempts (user_id → users.id)
+ │    │         └── quiz_attempt_answers
+ │    ├── assignments
+ │    │    └── assignment_submissions (student_id → users.id)
+ │    ├── course_attendance (user_id → users.id)
+ │    ├── certificates (user_id → users.id)
+ │    ├── discussion_threads (created_by_id → users.id)
+ │    │    └── discussion_posts (author_id → users.id)
+ │    └── notifications (user_id → users.id)
+ └── password_reset_tokens (user_id → users.id)</pre>
 
-<!-- ══ WORKFLOWS ══ -->
-<section id="wf-login">
-<h2>Workflow: Login</h2>
-<ol>
-  <li>Client sends <code>POST /api/auth/login</code> with <code>{email, password}</code>.</li>
-  <li><code>AuthService.login()</code> normalises the email to lowercase, looks up the user by email, checks <code>active=true</code>, and verifies the password against the BCrypt hash.</li>
-  <li>On success, <code>JwtUtil.generateAccessToken(user)</code> and <code>generateRefreshToken(user)</code> mint two signed JWTs with the user's id, role and type claim.</li>
-  <li>The response is <code>{token, refreshToken, user: {id, fullName, email, role, status, createdAt}}</code>.</li>
-  <li>The client stores <code>token</code> and sends it on every subsequent request as <code>Authorization: Bearer &lt;token&gt;</code>.</li>
-</ol>
-</section>
+<div class="tip"><strong>FK-safe cascade deletes:</strong> When you delete a user or course, the application manually removes child rows in the right order before deleting the parent. Without this, the database would reject the delete with a FK constraint error. See <code>UserService.deleteUser()</code> and <code>CourseServiceImpl.deleteCourse()</code>.</div>
 
-<section id="wf-enroll">
-<h2>Workflow: Enrol in a course</h2>
-<ol>
-  <li>Student (or staff) calls <code>POST /api/lms/enrollments</code> with <code>{courseId, userId}</code>.</li>
-  <li>For student callers, <code>CourseEnrollmentController</code> overrides the body <code>userId</code> with the JWT principal's id.</li>
-  <li><code>CourseEnrollmentServiceImpl.enroll()</code> checks for an existing enrollment row:
+<h3>Key unique constraints</h3>
+<table>
+  <tr><th>Table</th><th>Constraint</th><th>Why</th></tr>
+  <tr><td>users</td><td>email</td><td>No duplicate accounts</td></tr>
+  <tr><td>course_enrollments</td><td>(course_id, user_id)</td><td>One enrollment row per student per course</td></tr>
+  <tr><td>course_attendance</td><td>(course_id, user_id, session_date)</td><td>One attendance record per student per day</td></tr>
+  <tr><td>certificates</td><td>(course_id, user_id)</td><td>One certificate per student per course</td></tr>
+  <tr><td>assignment_submissions</td><td>(assignment_id, student_id)</td><td>One submission per student per assignment</td></tr>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="api-ref">📡 API Reference</h2>
+
+<div class="tip">Use Swagger UI at <code>http://localhost:8080/swagger-ui.html</code> for the full interactive reference. The table below is a quick lookup.</div>
+
+<h3>Authentication</h3>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Who</th><th>What</th></tr>
+  <tr><td><span class="badge badge-green">POST</span></td><td>/api/auth/login</td><td>Public</td><td>Get access + refresh tokens</td></tr>
+  <tr><td><span class="badge badge-green">POST</span></td><td>/api/auth/register</td><td>Public</td><td>Create STUDENT account</td></tr>
+  <tr><td><span class="badge badge-green">POST</span></td><td>/api/auth/refresh</td><td>Public</td><td>Rotate refresh token → new pair</td></tr>
+  <tr><td><span class="badge badge-green">POST</span></td><td>/api/auth/logout</td><td>Any</td><td>Revoke both tokens</td></tr>
+  <tr><td><span class="badge badge-green">POST</span></td><td>/api/auth/forgot-password</td><td>Public</td><td>Email a 6-digit reset code</td></tr>
+  <tr><td><span class="badge badge-green">POST</span></td><td>/api/auth/reset-password</td><td>Public</td><td>Use code to set new password</td></tr>
+  <tr><td><span class="badge badge-orange">PUT</span></td><td>/api/auth/password</td><td>Any</td><td>Change password (needs old password)</td></tr>
+</table>
+
+<h3>Courses</h3>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Who</th><th>Notes</th></tr>
+  <tr><td><span class="badge badge-blue">GET</span></td><td>/api/lms/courses</td><td>Any</td><td>Students always see ACTIVE only. ?search= also filters to ACTIVE for students.</td></tr>
+  <tr><td><span class="badge badge-blue">GET</span></td><td>/api/lms/courses/{id}</td><td>Any</td><td></td></tr>
+  <tr><td><span class="badge badge-blue">GET</span></td><td>/api/lms/courses/instructor/{id}</td><td>Any</td><td>Students see ACTIVE only</td></tr>
+  <tr><td><span class="badge badge-green">POST</span></td><td>/api/lms/courses</td><td>Staff</td><td>Instructor can only create for themselves</td></tr>
+  <tr><td><span class="badge badge-orange">PUT</span></td><td>/api/lms/courses/{id}</td><td>Staff</td><td>Instructor can only edit own course</td></tr>
+  <tr><td><span class="badge badge-red">DELETE</span></td><td>/api/lms/courses/{id}</td><td>Staff</td><td>Cascades through 12 tables</td></tr>
+</table>
+
+<h3>Certificates (key endpoints)</h3>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Who</th><th>Notes</th></tr>
+  <tr><td><span class="badge badge-green">POST</span></td><td>/api/lms/certificates</td><td>Staff</td><td>Requires COMPLETED enrollment</td></tr>
+  <tr><td><span class="badge badge-blue">GET</span></td><td>/api/lms/certificates/verify/{serial}</td><td><strong>Public</strong></td><td>No token needed — anyone can verify</td></tr>
+  <tr><td><span class="badge badge-blue">GET</span></td><td>/api/lms/certificates/{id}/download</td><td>Any</td><td>Returns PDF bytes. Student can only download their own.</td></tr>
+  <tr><td><span class="badge badge-blue">GET</span></td><td>/api/lms/certificates/my</td><td>Any</td><td>Your own certificates</td></tr>
+</table>
+
+<h3>Notifications</h3>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>What</th></tr>
+  <tr><td><span class="badge badge-blue">GET</span></td><td>/api/notifications</td><td>Your notifications paged, newest first</td></tr>
+  <tr><td><span class="badge badge-blue">GET</span></td><td>/api/notifications/unread-count</td><td>Number for the bell badge</td></tr>
+  <tr><td><span class="badge badge-orange">PATCH</span></td><td>/api/notifications/{id}/read</td><td>Mark one as read</td></tr>
+  <tr><td><span class="badge badge-orange">PATCH</span></td><td>/api/notifications/read-all</td><td>Mark all as read</td></tr>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="flows">🔄 Key Flows</h2>
+
+<h3>Student completes a quiz</h3>
+<pre>1. GET  /api/lms/quizzes/course/{id}        ← see available quizzes
+2. GET  /api/lms/quizzes/{id}               ← read questions (no correct answers)
+3. POST /api/lms/quizzes/attempts/start     ← open an attempt (requires enrollment)
+4. POST /api/lms/quizzes/attempts/submit    ← submit answers → auto-graded immediately</pre>
+
+<h3>Instructor creates an assignment and grades it</h3>
+<pre>1. POST /api/lms/assignments               ← create assignment with due date
+2. --- student submits ---
+3. GET  /api/lms/assignments/{id}/submissions  ← see all submissions (staff)
+4. PUT  /api/lms/assignments/submissions/{id}/grade  ← set score + feedback</pre>
+
+<h3>Student submits an assignment file</h3>
+<pre>1. POST /api/lms/assignments/{id}/submit-file   ← multipart/form-data, field: "file"
+   Response includes fileUrl pointing at the download endpoint
+2. GET  /api/lms/assignments/submissions/files/{storedName}  ← download the file</pre>
+
+<h3>Certificate issuance and verification</h3>
+<pre>1. PATCH /api/lms/enrollments/{id}/status  body: {"status":"COMPLETED"}
+2. POST  /api/lms/certificates             ← issue (must be COMPLETED)
+3. GET   /api/lms/certificates/verify/{serial}  ← public, no token needed
+4. GET   /api/lms/certificates/{id}/download    ← PDF download</pre>
+
+<h3>Password reset flow</h3>
+<pre>1. POST /api/auth/forgot-password   body: {"email":"..."}
+   → 6-digit code emailed, never returned in HTTP response
+2. POST /api/auth/reset-password    body: {"code":"123456","newPassword":"..."}
+   → code is single-use, expires in 15 minutes</pre>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="notifications">🔔 Notifications Deep Dive</h2>
+
+<p>Notifications are created in three ways:</p>
+<div class="grid3">
+  <div class="card">
+    <h4>Automatic (from services)</h4>
     <ul>
-      <li>If none — create new row with status=ENROLLED.</li>
-      <li>If DROPPED — reactivate the row (status→ENROLLED, enrollment_date=today, completion_date=null).</li>
-      <li>If ENROLLED/COMPLETED — throw 400 "already enrolled".</li>
+      <li><code>ENROLLED</code> — when a student enrolls</li>
+      <li><code>MATERIAL_UPLOADED</code> — when any material is added (URL or file)</li>
+      <li><code>SUBMISSION_GRADED</code> — when staff grades a submission</li>
+      <li><code>CERTIFICATE_ISSUED</code> — when a certificate is issued</li>
     </ul>
-  </li>
-  <li>A concurrent duplicate insert on the unique constraint (course_id, user_id) is caught and translated to a 400 instead of a 500.</li>
-</ol>
-</section>
+  </div>
+  <div class="card">
+    <h4>Scheduler (hourly)</h4>
+    <p><code>DeadlineNotificationScheduler</code> runs <code>@Scheduled(cron = "0 0 * * * *")</code> — the top of every hour.</p>
+    <p>It finds OPEN assignments due in the next 24 hours and creates <code>ASSIGNMENT_DEADLINE</code> notifications for enrolled students who haven't submitted yet.</p>
+    <p><strong>Idempotent:</strong> checks if a notification was already sent today before creating a new one.</p>
+  </div>
+  <div class="card">
+    <h4>How it works</h4>
+    <p>Every notification is a row in the <code>notifications</code> table with <code>type</code>, <code>title</code>, <code>message</code>, <code>link</code>, and <code>read=false</code>.</p>
+    <p>The frontend polls <code>GET /api/notifications/unread-count</code> to show the bell badge, then fetches the list when clicked.</p>
+  </div>
+</div>
 
-<section id="wf-quiz">
-<h2>Workflow: Take a quiz</h2>
-<ol>
-  <li><strong>Start:</strong> <code>POST /api/lms/quizzes/attempts/start</code>. Service checks the student is enrolled in the quiz's course, no existing IN_PROGRESS attempt, and (if the quiz was attempted before) <code>retakesAllowed=true</code>. Returns an attempt record with status=IN_PROGRESS.</li>
-  <li><strong>Answer:</strong> Client uses <code>GET /api/lms/quizzes/{id}</code> (answer key stripped for students) to display questions.</li>
-  <li><strong>Submit:</strong> <code>POST /api/lms/quizzes/attempts/submit</code> with <code>{attemptId, answers: {questionId: optionId, …}}</code>. Service checks:
-    <ul>
-      <li>Attempt belongs to the caller (students only).</li>
-      <li>Attempt is still IN_PROGRESS.</li>
-      <li>Now is before <code>startedAt + durationMinutes</code>.</li>
-      <li>Each submitted option belongs to its question.</li>
-    </ul>
-    Score is calculated, every answer row is persisted in <code>quiz_attempt_answers</code>, status moves to SUBMITTED.
-  </li>
-  <li>Response includes <code>score</code>, <code>totalMarks</code>, and <code>passed</code> (true/false).</li>
-</ol>
-</section>
 
-<section id="wf-assignment">
-<h2>Workflow: Submit an assignment</h2>
-<ol>
-  <li>Student calls <code>POST /api/lms/assignments/{assignmentId}/submit</code> with <code>{submissionText?, fileUrl?}</code>.</li>
-  <li>Service checks the assignment status is OPEN and <code>now &lt;= dueDate</code> (if set). At least one of text or fileUrl must be provided.</li>
-  <li>If a submission already exists for this student+assignment, the existing row is updated (re-submission). Otherwise a new row is inserted.</li>
-  <li>Staff grade via <code>PUT /api/lms/assignments/submissions/{submissionId}/grade</code> with <code>{score, feedback}</code>. Score must not exceed <code>assignment.maxScore</code>. Status moves to GRADED.</li>
-</ol>
-</section>
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="study-path">🎯 Study Path</h2>
 
-<section id="wf-certificate">
-<h2>Workflow: Issue a certificate</h2>
-<ol>
-  <li>Staff moves the student's enrolment to COMPLETED via <code>PATCH /api/lms/enrollments/{id}/status?status=COMPLETED</code>.</li>
-  <li>Staff calls <code>POST /api/lms/certificates</code> with <code>{courseId, userId, score?, description?}</code>.</li>
-  <li>Service verifies enrolment exists and status=COMPLETED, and that no certificate already exists for this (course, student) pair.</li>
-  <li>A UUID serial number is generated server-side and stored. The response includes the serial.</li>
-  <li>Anyone can verify the certificate at <code>GET /api/lms/certificates/verify/{serialNumber}</code> without a token.</li>
-</ol>
-</section>
+<p>Read the files in this order. Each step builds on the last.</p>
 
-<!-- ══ AUDIT ══ -->
-<section id="audit">
-<h2>Security Audit &amp; Code Quality Findings</h2>
+<h3>Step 1 — Understand the foundation (1 hour)</h3>
+<div class="card">
+  <ol>
+    <li><code>common/entity/BaseEntity.java</code> — why every entity has <code>id</code>, <code>createdAt</code>, <code>updatedAt</code> automatically</li>
+    <li><code>common/response/ApiResponse.java</code> — the envelope that wraps every response: <code>{ success, message, data, timestamp }</code></li>
+    <li><code>common/response/PagedResponse.java</code> — the wrapper for lists: <code>{ content, page, size, totalElements, hasNext }</code></li>
+    <li><code>common/exception/GlobalExceptionHandler.java</code> — how every exception turns into the right HTTP status</li>
+  </ol>
+</div>
 
-<h3>✅ Implemented correctly</h3>
-<ul>
-  <li>Passwords stored as BCrypt hashes; plain text never logged or returned.</li>
-  <li>Login uses a single generic failure message (no account enumeration).</li>
-  <li>CSRF disabled correctly — stateless JWT API has no session cookies to forge.</li>
-  <li>CORS is applied at the security chain level (not just MVC), so preflight requests are handled correctly.</li>
-  <li>CORS origins are config-driven, not hardcoded.</li>
-  <li>All write endpoints require an authenticated token; role guards applied at method level.</li>
-  <li>Student callers are always bound to their own id; body-supplied ids are overridden.</li>
-  <li>Answer key (is_correct) is stripped from student-facing quiz responses.</li>
-  <li>File uploads stored under UUID names; path-traversal protection in <code>MaterialStorageService.load()</code>.</li>
-  <li>FK-safe cascade deletes prevent database constraint errors on all delete paths.</li>
-  <li>Exception handler never echoes raw exception messages to clients; unexpected exceptions are logged server-side only.</li>
-  <li>Deactivated accounts are blocked on every request (checked in <code>UserDetailsServiceImpl</code>), not just at login.</li>
-  <li>Password reset codes are single-use and expire after 15 minutes.</li>
-  <li>Schema managed by Flyway; <code>ddl-auto=validate</code> prevents silent production schema changes.</li>
-</ul>
+<h3>Step 2 — Understand the security (1 hour)</h3>
+<div class="card">
+  <ol>
+    <li><code>config/JwtUtil.java</code> — signs and parses JWT tokens</li>
+    <li><code>config/JwtAuthFilter.java</code> — reads Bearer token on every request, sets Spring Security context</li>
+    <li><code>config/SecurityConfig.java</code> — which routes are public, what requires a token</li>
+    <li><code>config/UserDetailsServiceImpl.java</code> — loads the user from DB for Spring Security</li>
+    <li><code>auth/service/AuthService.java</code> — login, register, refresh, logout, password reset</li>
+  </ol>
+</div>
 
-<h3>⚠️ Known issues and trade-offs</h3>
-<div class="warn"><strong>JWT revocation is single-instance only</strong>The <code>JwtRevocationService</code> stores revoked tokens in a JVM heap map. In a multi-node deployment, one instance does not share revocations with another. Mitigation: use Redis as a shared store.</div>
-<div class="warn"><strong>Password reset code returned in response</strong>For testability, the 6-digit reset code is in <code>response.data</code>. In production, replace this with an email/SMS delivery and remove the code from the response body.</div>
-<div class="warn"><strong>File storage is local disk</strong>Uploaded files go to <code>./uploads</code> (or <code>UPLOAD_DIR</code> env var). Files do not survive a container restart or multi-instance deployment. Migrate to S3-compatible object storage for production.</div>
-<div class="warn"><strong>DB reload per request</strong>Every authenticated request executes one <code>SELECT … WHERE email = ?</code> to reload authorities. This is intentional (role changes are instant) but adds latency. Consider caching if throughput becomes an issue.</div>
-<div class="warn"><strong>Credentials in git history</strong>Earlier versions of <code>application.properties</code> had the DB password and JWT secret hardcoded. Those values should be rotated.</div>
-<div class="warn"><strong>Admin password default</strong><code>AdminBootstrap</code> logs a warning if the dev default password <code>ChangeMe1!</code> is in use. Set <code>ADMIN_PASSWORD</code> env var in every non-dev environment.</div>
+<h3>Step 3 — Trace one complete feature (1 hour)</h3>
+<p>Follow the <strong>Course</strong> feature top to bottom:</p>
+<div class="card">
+  <ol>
+    <li><code>lms/model/Course.java</code> — the entity (maps to <code>courses</code> table)</li>
+    <li><code>lms/repository/CourseRepository.java</code> — Spring Data queries</li>
+    <li><code>lms/dto/request/CourseRequest.java</code> + <code>lms/dto/response/CourseResponse.java</code></li>
+    <li><code>lms/service/interfaces/CourseService.java</code> — the contract</li>
+    <li><code>lms/service/impl/CourseServiceImpl.java</code> — the actual rules (especially <code>deleteCourse</code> cascade)</li>
+    <li><code>lms/controller/CourseController.java</code> — the HTTP layer</li>
+    <li><code>lms/controller/docs/CourseControllerDocs.java</code> — where the Swagger text lives</li>
+  </ol>
+</div>
 
-<h3>Test coverage gaps</h3>
-<p>Three test classes exist (<code>BackendApplicationTests</code>, <code>JwtUtilTest</code>, <code>ApiDocsAndAuthSmokeTest</code>). Zero service-layer or controller-layer business logic tests have been written. High-value areas to test:</p>
-<ul>
-  <li>Quiz grading and duration enforcement</li>
-  <li>Certificate issuance guards (must be COMPLETED)</li>
-  <li>Enrolment upsert (drop + re-enrol)</li>
-  <li>Role-based endpoint access (a STUDENT token calling an ADMIN endpoint should get 403)</li>
-  <li>File upload and download</li>
-</ul>
-</section>
+<h3>Step 4 — Understand cascades (30 min)</h3>
+<div class="card">
+  <p>Read <code>CourseServiceImpl.deleteCourse()</code> and <code>UserService.deleteUser()</code>. These show why the delete order matters — children must be deleted before parents or the database rejects the operation.</p>
+  <p>The cascade chain for courses: answers → attempts → options/questions → quizzes → materials → enrollments → attendance → certificates → submissions → assignments → discussion posts → threads → course.</p>
+</div>
 
-<!-- ══ IMPROVEMENTS ══ -->
-<section id="improvements">
-<h2>Recommended Improvements</h2>
-<div class="table-wrap"><table>
-<thead><tr><th>Priority</th><th>Item</th><th>What to do</th></tr></thead>
-<tbody>
-<tr><td><span class="badge badge-red">HIGH</span></td><td>Email delivery for password reset</td><td>Add Spring Mail or a third-party service (Mailgun, SendGrid). Remove code from response body.</td></tr>
-<tr><td><span class="badge badge-red">HIGH</span></td><td>Redis for JWT revocation</td><td>Replace <code>ConcurrentHashMap</code> in <code>JwtRevocationService</code> with a Redis TTL key.</td></tr>
-<tr><td><span class="badge badge-red">HIGH</span></td><td>Object storage for files</td><td>Replace <code>MaterialStorageService</code> local disk with S3 / MinIO for durability and scalability.</td></tr>
-<tr><td><span class="badge badge-yellow">MED</span></td><td>Service-layer tests</td><td>Write JUnit + Mockito tests for quiz grading, certificate issuance, assignment submission rules.</td></tr>
-<tr><td><span class="badge badge-yellow">MED</span></td><td>Refresh token rotation + storage</td><td>Store issued refresh tokens in DB; delete on use. Prevents token replay after logout.</td></tr>
-<tr><td><span class="badge badge-yellow">MED</span></td><td>Rate limiting on auth endpoints</td><td>Add Spring Gateway / Bucket4j rate limiting to <code>/api/auth/login</code> and <code>/api/auth/forgot-password</code> to prevent brute force.</td></tr>
-<tr><td><span class="badge badge-yellow">MED</span></td><td>Rotate legacy credentials</td><td>Rotate the DB password and JWT secret that were committed in earlier git commits.</td></tr>
-<tr><td><span class="badge badge-blue">LOW</span></td><td>Frontend project</td><td>Create <code>frontend/</code> alongside <code>backend/</code>. CORS already allows localhost:5173 (Vite), 5174, 3000.</td></tr>
-<tr><td><span class="badge badge-blue">LOW</span></td><td>Disable Swagger in production</td><td>Set <code>springdoc.api-docs.enabled=false</code> and <code>springdoc.swagger-ui.enabled=false</code> in a prod profile.</td></tr>
-<tr><td><span class="badge badge-blue">LOW</span></td><td>Structured logging</td><td>Add Logback JSON appender or Loki integration; include request id in every log line.</td></tr>
-<tr><td><span class="badge badge-blue">LOW</span></td><td>Partial unique index for in-progress attempts</td><td>Add <code>CREATE UNIQUE INDEX uq_one_inprogress_attempt ON quiz_attempts(quiz_id, user_id) WHERE status='IN_PROGRESS'</code> in a V3 migration.</td></tr>
-</tbody></table></div>
-</section>
+<h3>Step 5 — Read the remaining models (30 min)</h3>
+<div class="card">
+  <p>All models follow the same pattern. Read just the class comment and field annotations. Focus on:</p>
+  <ul>
+    <li><code>CourseEnrollment.java</code> — the unique constraint and status flow</li>
+    <li><code>QuizAttempt.java</code> + <code>QuizAttemptAnswer.java</code> — how a quiz attempt is stored</li>
+    <li><code>Notification.java</code> — the type field and read flag</li>
+    <li><code>Certificate.java</code> — the UUID serial number</li>
+  </ul>
+</div>
 
-<!-- ══ HOW TO RUN ══ -->
-<section id="run">
-<h2>How to Run</h2>
-<h3>Prerequisites</h3>
-<ul>
-  <li>Java 21 or later</li>
-  <li>PostgreSQL 18 running on port 5433 with an empty <code>ngo_bms</code> database</li>
-  <li>Maven (or use the included <code>mvnw</code> wrapper)</li>
-</ul>
+<h3>Step 6 — Read the complex services (1 hour)</h3>
+<div class="card">
+  <ol>
+    <li><code>QuizServiceImpl.java</code> — the most complex: enrollment check, attempt rules, answer-key stripping, auto-grading</li>
+    <li><code>AssignmentServiceImpl.java</code> — due-date enforcement, file upload, grading, notifications</li>
+    <li><code>NotificationServiceImpl.java</code> — how the deadline scanner works</li>
+    <li><code>StudentDashboardServiceImpl.java</code> — how the student dashboard is assembled</li>
+  </ol>
+</div>
 
-<h3>Start (Administrator PowerShell)</h3>
-<pre><code><span class="cm"># Set required environment variables</span>
-$env:DB_PASSWORD  = <span class="str">"your_postgres_password"</span>
-$env:JWT_SECRET   = <span class="str">"at-least-32-character-secret-string"</span>
-$env:ADMIN_EMAIL  = <span class="str">"admin@ngo.local"</span>
-$env:ADMIN_PASSWORD = <span class="str">"SecureAdminPass1!"</span>
+<h3>Step 7 — Test everything in Swagger UI</h3>
+<div class="card">
+  <ol>
+    <li>Start the app: <code>.\mvnw.cmd spring-boot:run</code></li>
+    <li>Open <code>http://localhost:8080/swagger-ui.html</code></li>
+    <li>Call <code>POST /api/auth/login</code> with admin credentials</li>
+    <li>Click <strong>Authorize</strong>, paste the <code>token</code> value</li>
+    <li>Try each module: create a course → enroll a student → upload material → start a quiz → grade a submission → issue a certificate → download the PDF</li>
+    <li>Check <code>GET /api/notifications</code> after each action to see the notifications being created</li>
+  </ol>
+</div>
 
-<span class="cm"># Run from the backend folder</span>
-cd C:\Projects\NGO_LMS_TEAM\backend
-.\mvnw.cmd spring-boot:run</code></pre>
-
-<h3>What happens on first boot</h3>
-<ol>
-  <li>Flyway runs <code>V1__initial_schema.sql</code> — creates all 14 tables.</li>
-  <li>Flyway runs <code>V2__remove_teacher_role.sql</code> — migrates any TEACHER rows.</li>
-  <li><code>AdminBootstrap</code> creates the first ADMIN account from <code>ADMIN_EMAIL</code> + <code>ADMIN_PASSWORD</code> env vars (or the defaults if not set — a warning is logged).</li>
-  <li>Hibernate validates all entity mappings against the schema.</li>
-  <li>Application starts on <code>http://localhost:8080</code>.</li>
-</ol>
-
-<h3>Swagger UI</h3>
-<p>Open <strong><a href="http://localhost:8080/swagger-ui.html" target="_blank">http://localhost:8080/swagger-ui.html</a></strong>. Click <strong>Authorize</strong>, paste the access token from <code>POST /api/auth/login</code>. All protected endpoints become testable in the browser.</p>
-
-<h3>Run tests</h3>
-<pre><code>cd C:\Projects\NGO_LMS_TEAM\backend
-.\mvnw.cmd test    <span class="cm"># uses H2 in-memory DB; Flyway disabled in tests</span></code></pre>
-
-<h3>Default dev credentials</h3>
-<div class="table-wrap"><table>
-<thead><tr><th>Account</th><th>Email</th><th>Password</th><th>Role</th></tr></thead>
-<tbody>
-<tr><td>System admin (auto-created)</td><td>admin@ngo.local</td><td>ChangeMe1!</td><td>ADMIN</td></tr>
-</tbody></table></div>
-<div class="danger"><strong>⚠ Change before any real deployment</strong>Set ADMIN_PASSWORD (and DB_PASSWORD, JWT_SECRET) via environment variables. The defaults are known and must not be used in production.</div>
-
-<h3>Environment variables reference</h3>
-<div class="table-wrap"><table>
-<thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
-<tbody>
-<tr><td>DB_URL</td><td>jdbc:postgresql://localhost:5433/ngo_bms</td><td>JDBC connection URL</td></tr>
-<tr><td>DB_USERNAME</td><td>postgres</td><td>Database username</td></tr>
-<tr><td>DB_PASSWORD</td><td>(empty)</td><td>Database password — must be set</td></tr>
-<tr><td>JWT_SECRET</td><td>dev-only-… (too short)</td><td>HS256 signing secret; minimum 32 bytes</td></tr>
-<tr><td>JWT_EXPIRATION_MS</td><td>86400000 (24 h)</td><td>Access token lifetime</td></tr>
-<tr><td>JWT_REFRESH_EXPIRATION_MS</td><td>604800000 (7 days)</td><td>Refresh token lifetime</td></tr>
-<tr><td>CORS_ALLOWED_ORIGINS</td><td>http://localhost:5173,5174,3000</td><td>Comma-separated origin list</td></tr>
-<tr><td>UPLOAD_DIR</td><td>./uploads</td><td>Local file storage root</td></tr>
-<tr><td>ADMIN_EMAIL</td><td>admin@ngo.local</td><td>Bootstrap admin email</td></tr>
-<tr><td>ADMIN_PASSWORD</td><td>ChangeMe1!</td><td>Bootstrap admin password</td></tr>
-<tr><td>ADMIN_FULL_NAME</td><td>System Administrator</td><td>Bootstrap admin display name</td></tr>
-<tr><td>JPA_SHOW_SQL</td><td>true</td><td>Log SQL to console (set false in prod)</td></tr>
-</tbody></table></div>
-</section>
-
-<hr/>
-<p style="font-size:12px;color:var(--muted);text-align:center;padding:20px 0">Generated from actual project source code — <code>c:\Projects\NGO_LMS_TEAM</code> &nbsp;|&nbsp; NGO LMS Backend v0.0.1-SNAPSHOT &nbsp;|&nbsp; Spring Boot 4.1.2 · Java 21 · PostgreSQL 18</p>
+<h3>Quick Reference — Important file locations</h3>
+<table>
+  <tr><th>What you want to understand</th><th>File</th></tr>
+  <tr><td>How tokens are created and validated</td><td><code>config/JwtUtil.java</code></td></tr>
+  <tr><td>Which endpoints are public</td><td><code>config/SecurityConfig.java</code></td></tr>
+  <tr><td>How errors become JSON responses</td><td><code>common/exception/GlobalExceptionHandler.java</code></td></tr>
+  <tr><td>How pagination works</td><td><code>common/web/Paging.java</code></td></tr>
+  <tr><td>How files are stored safely</td><td><code>lms/service/MaterialStorageService.java</code></td></tr>
+  <tr><td>How quiz grading works</td><td><code>lms/service/impl/QuizServiceImpl.java</code></td></tr>
+  <tr><td>How deadline alerts are sent</td><td><code>lms/service/impl/NotificationServiceImpl.java</code></td></tr>
+  <tr><td>How PDF certificates are built</td><td><code>lms/service/CertificatePdfService.java</code></td></tr>
+  <tr><td>How the DB schema is managed</td><td><code>resources/db/migration/V1__initial_schema.sql</code></td></tr>
+  <tr><td>How rate limiting works</td><td><code>config/RateLimiter.java</code></td></tr>
+  <tr><td>How startup security is checked</td><td><code>config/StartupSecretCheck.java</code></td></tr>
+</table>
 
 </main>
-
-<script>
-// Active nav tracking
-const sections = document.querySelectorAll('section[id]');
-const navLinks = document.querySelectorAll('nav a');
-const obs = new IntersectionObserver(entries=>{
-  entries.forEach(e=>{
-    if(e.isIntersecting){
-      navLinks.forEach(a=>{
-        a.classList.toggle('active', a.getAttribute('href')==='#'+e.target.id);
-      });
-    }
-  });
-},{rootMargin:'-20% 0px -75% 0px'});
-sections.forEach(s=>obs.observe(s));
-
-// Search
-function filterNav(q){
-  q = q.toLowerCase();
-  navLinks.forEach(a=>{
-    const show = !q || a.textContent.toLowerCase().includes(q);
-    a.style.display = show ? '' : 'none';
-  });
-  document.querySelectorAll('.nav-section').forEach(s=>{
-    s.style.display = '';
-  });
-}
-</script>
 </body>
 </html>
