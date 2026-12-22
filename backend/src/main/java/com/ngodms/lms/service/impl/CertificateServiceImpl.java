@@ -10,6 +10,7 @@ import com.ngodms.lms.repository.CertificateRepository;
 import com.ngodms.lms.repository.CourseEnrollmentRepository;
 import com.ngodms.lms.service.interfaces.CertificateService;
 import com.ngodms.lms.service.interfaces.CourseService;
+import com.ngodms.lms.service.interfaces.NotificationService;
 import com.ngodms.user.model.User;
 import com.ngodms.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +42,7 @@ public class CertificateServiceImpl implements CertificateService {
     private final CourseService courseService;
     private final CourseEnrollmentRepository enrollmentRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     @Override
     @Transactional
@@ -73,12 +75,28 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setDescription(request.getDescription());
 
         try {
-            return toResponse(certificateRepository.save(certificate));
+            CertificateResponse resp = toResponse(certificateRepository.save(certificate));
+            // Notify the student that their certificate is ready.
+            notificationService.create(
+                    user.getId(),
+                    "CERTIFICATE_ISSUED",
+                    "Certificate issued: " + course.getTitle(),
+                    "Congratulations! Your certificate for \"" + course.getTitle()
+                            + "\" has been issued. Serial: " + certificate.getSerialNumber(),
+                    "/certificates/" + certificate.getId()
+            );
+            return resp;
         } catch (DataIntegrityViolationException e) {
             // Concurrent issuance attempt for the same student/course pair.
             throw new BadRequestException(
                     "This student already holds a certificate for this course.");
         }
+    }
+
+    @Override
+    public CertificateResponse getCertificateById(Long id) {
+        return toResponse(certificateRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Certificate", id)));
     }
 
     @Override

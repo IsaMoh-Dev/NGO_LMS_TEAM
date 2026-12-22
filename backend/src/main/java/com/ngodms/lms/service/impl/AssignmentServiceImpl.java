@@ -17,6 +17,7 @@ import com.ngodms.lms.repository.DiscussionThreadRepository;
 import com.ngodms.lms.service.MaterialStorageService;
 import com.ngodms.lms.service.interfaces.AssignmentService;
 import com.ngodms.lms.service.interfaces.CourseService;
+import com.ngodms.lms.service.interfaces.NotificationService;
 import com.ngodms.user.model.User;
 import com.ngodms.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -60,6 +61,7 @@ public class AssignmentServiceImpl implements AssignmentService {
     private final MaterialStorageService storageService;
     private final CourseService courseService;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     @Override
     public PagedResponse<AssignmentResponse> getAssignmentsByCourse(Long courseId, Pageable pageable) {
@@ -210,7 +212,19 @@ public class AssignmentServiceImpl implements AssignmentService {
         sub.setGradedAt(LocalDateTime.now());
         sub.setGradedBy(grader);
         sub.setStatus("GRADED");
-        return toSubmissionResponse(submissionRepository.save(sub));
+        SubmissionResponse resp = toSubmissionResponse(submissionRepository.save(sub));
+        // Notify the student their work has been graded.
+        notificationService.create(
+                sub.getStudent().getId(),
+                "SUBMISSION_GRADED",
+                "Assignment graded: " + sub.getAssignment().getTitle(),
+                "Your submission for \"" + sub.getAssignment().getTitle()
+                        + "\" has been graded. Score: "
+                        + request.getScore().stripTrailingZeros().toPlainString()
+                        + " / " + sub.getAssignment().getMaxScore().stripTrailingZeros().toPlainString(),
+                "/assignments/" + sub.getAssignment().getId() + "/my-submission"
+        );
+        return resp;
     }
 
     private void apply(Assignment a, AssignmentRequest request) {

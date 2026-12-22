@@ -78,7 +78,9 @@ public class SwaggerConfig {
                 tag("Attendance",        "Session attendance records and rates."),
                 tag("Certificates",      "Issue and publicly verify completion certificates."),
                 tag("Dashboard",         "Aggregated stats for ADMIN and INSTRUCTOR."),
-                tag("Discussions",       "Course and assignment discussion threads and posts.")
+                tag("My dashboard",      "Personal progress dashboard for the logged-in student."),
+                tag("Discussions",       "Course and assignment discussion threads and posts."),
+                tag("Notifications",     "In-app alerts — deadlines, grades, certificates and enrollments.")
         );
     }
 

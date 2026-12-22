@@ -11,6 +11,7 @@ import com.ngodms.common.exception.BadRequestException;
 import com.ngodms.common.service.EmailService;
 import com.ngodms.config.JwtRevocationService;
 import com.ngodms.config.JwtUtil;
+import com.ngodms.config.RateLimiter;
 import com.ngodms.user.dto.UserResponse;
 import com.ngodms.user.model.PasswordResetToken;
 import com.ngodms.user.model.User;
@@ -46,6 +47,7 @@ public class AuthService {
     private final JwtRevocationService revocationService;
     private final PasswordResetTokenRepository resetTokenRepository;
     private final EmailService emailService;
+    private final RateLimiter rateLimiter;
 
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
@@ -57,14 +59,23 @@ public class AuthService {
         // accounts alike, so login cannot be used to enumerate registered emails.
         final String genericFailure = "Email or password is incorrect.";
 
+        // Block after 10 failures in 60 seconds — prevents brute-force attacks.
+        rateLimiter.checkLimit(email);
+
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new BadRequestException(genericFailure));
+                .orElseThrow(() -> {
+                    rateLimiter.recordFailure(email);
+                    return new BadRequestException(genericFailure);
+                });
 
         if (Boolean.FALSE.equals(user.getActive())
                 || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            rateLimiter.recordFailure(email);
             throw new BadRequestException(genericFailure);
         }
 
+        // Clear counter on successful login.
+        rateLimiter.reset(email);
         return buildAuthResponse(user, "Signed in successfully.");
     }
 
@@ -166,6 +177,9 @@ public class AuthService {
         // Unknown email — do nothing, return same response (no enumeration).
         if (holder[0] == null) return;
 
+        // Rate-limit reset-code requests to prevent spamming the email endpoint.
+        rateLimiter.checkLimit("reset:" + email);
+
         // Discard any old codes before issuing a new one.
         resetTokenRepository.deleteByUserId(holder[0].getId());
         String code = String.format("%06d", new SecureRandom().nextInt(1_000_000));
@@ -175,6 +189,9 @@ public class AuthService {
         token.setCode(code);
         token.setExpiresAt(LocalDateTime.now().plusMinutes(15));
         resetTokenRepository.save(token);
+
+        // Record each request so the rate limiter can block spamming.
+        rateLimiter.recordFailure("reset:" + email);
 
         // Send the code by email. EmailService swallows SMTP failures so this
         // method does not roll back if the mail server is temporarily down.

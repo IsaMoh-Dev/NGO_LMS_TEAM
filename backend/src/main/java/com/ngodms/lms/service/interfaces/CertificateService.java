@@ -18,6 +18,8 @@ public interface CertificateService {
      */
     CertificateResponse issueCertificate(CertificateRequest request);
 
+    CertificateResponse getCertificateById(Long id);
+
     CertificateResponse getBySerialNumber(String serialNumber);
 
     List<CertificateResponse> getCertificatesByCourse(Long courseId);

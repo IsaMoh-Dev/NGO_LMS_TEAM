@@ -10,6 +10,7 @@ import com.ngodms.lms.repository.CourseRepository;
 import com.ngodms.lms.repository.AssignmentSubmissionRepository;
 import com.ngodms.lms.repository.DiscussionPostRepository;
 import com.ngodms.lms.repository.DiscussionThreadRepository;
+import com.ngodms.lms.repository.NotificationRepository;
 import com.ngodms.lms.repository.QuizAttemptAnswerRepository;
 import com.ngodms.lms.repository.QuizAttemptRepository;
 import com.ngodms.user.dto.UserRequest;
@@ -55,6 +56,7 @@ public class UserService {
     private final AssignmentSubmissionRepository assignmentSubmissionRepository;
     private final DiscussionPostRepository discussionPostRepository;
     private final DiscussionThreadRepository discussionThreadRepository;
+    private final NotificationRepository notificationRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UserService(UserRepository userRepository,
@@ -67,6 +69,7 @@ public class UserService {
                        AssignmentSubmissionRepository assignmentSubmissionRepository,
                        DiscussionPostRepository discussionPostRepository,
                        DiscussionThreadRepository discussionThreadRepository,
+                       NotificationRepository notificationRepository,
                        PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.courseRepository = courseRepository;
@@ -78,6 +81,7 @@ public class UserService {
         this.assignmentSubmissionRepository = assignmentSubmissionRepository;
         this.discussionPostRepository = discussionPostRepository;
         this.discussionThreadRepository = discussionThreadRepository;
+        this.notificationRepository = notificationRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -200,6 +204,8 @@ public class UserService {
         // Remove posts the user authored, then threads they started.
         discussionPostRepository.deleteByAuthorId(id);
         discussionThreadRepository.deleteByCreatedById(id);
+        // Remove all notifications for this user.
+        notificationRepository.deleteByUserId(id);
         courseRepository.findByInstructorId(id).forEach(course -> course.setInstructor(null));
 
         userRepository.delete(user);

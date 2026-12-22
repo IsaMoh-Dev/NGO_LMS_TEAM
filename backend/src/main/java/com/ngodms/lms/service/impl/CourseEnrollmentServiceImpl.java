@@ -9,6 +9,7 @@ import com.ngodms.lms.model.CourseEnrollment;
 import com.ngodms.lms.repository.CourseEnrollmentRepository;
 import com.ngodms.lms.service.interfaces.CourseEnrollmentService;
 import com.ngodms.lms.service.interfaces.CourseService;
+import com.ngodms.lms.service.interfaces.NotificationService;
 import com.ngodms.user.model.User;
 import com.ngodms.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +42,7 @@ public class CourseEnrollmentServiceImpl implements CourseEnrollmentService {
     private final CourseEnrollmentRepository enrollmentRepository;
     private final CourseService courseService;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     @Override
     public List<EnrollmentResponse> getEnrollmentsByCourse(Long courseId) {
@@ -93,7 +95,16 @@ public class CourseEnrollmentServiceImpl implements CourseEnrollmentService {
         enrollment.setStatus("ENROLLED");
 
         try {
-            return toResponse(enrollmentRepository.save(enrollment));
+            EnrollmentResponse resp = toResponse(enrollmentRepository.save(enrollment));
+            // Welcome notification for the newly enrolled student.
+            notificationService.create(
+                    user.getId(),
+                    "ENROLLED",
+                    "Enrolled in: " + course.getTitle(),
+                    "You have been successfully enrolled in \"" + course.getTitle() + "\".",
+                    "/courses/" + course.getId()
+            );
+            return resp;
         } catch (DataIntegrityViolationException e) {
             // Covers the concurrent-request window where the exists-check passes for
             // two requests but the uq_course_user constraint rejects the second insert.

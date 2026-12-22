@@ -24,11 +24,14 @@ import com.ngodms.lms.repository.QuizOptionRepository;
 import com.ngodms.lms.repository.QuizQuestionRepository;
 import com.ngodms.lms.repository.QuizRepository;
 import com.ngodms.lms.service.interfaces.CourseService;
+import com.ngodms.config.SecurityUtils;
 import com.ngodms.user.model.User;
 import com.ngodms.user.repository.UserRepository;
+import com.ngodms.user.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -75,6 +78,7 @@ public class CourseServiceImpl implements CourseService {
     private final AssignmentSubmissionRepository assignmentSubmissionRepository;
     private final DiscussionPostRepository discussionPostRepository;
     private final DiscussionThreadRepository discussionThreadRepository;
+    private final CurrentUserService currentUserService;
 
     @Override
     public PagedResponse<CourseResponse> getAllCourses(Pageable pageable) {
@@ -124,6 +128,7 @@ public class CourseServiceImpl implements CourseService {
     @Transactional
     public CourseResponse updateCourse(Long id, CourseRequest request) {
         Course course = findCourseOrThrow(id);
+        requireOwnerOrAdmin(course);
         User instructor = resolveInstructor(request.getInstructorId(), course.getInstructor());
         rejectDuplicateTitle(request.getTitle(), instructor, id);
 
@@ -142,6 +147,7 @@ public class CourseServiceImpl implements CourseService {
     @Transactional
     public void deleteCourse(Long id) {
         Course course = findCourseOrThrow(id);
+        requireOwnerOrAdmin(course);
 
         // Delete dependent rows first so no FK constraint is violated:
         // answers -> attempts -> options/questions -> quizzes -> materials/enrollments ->
@@ -230,6 +236,20 @@ public class CourseServiceImpl implements CourseService {
         resp.setCreatedAt(c.getCreatedAt());
         resp.setUpdatedAt(c.getUpdatedAt());
         return resp;
+    }
+
+    /**
+     * Admins can touch any course. Instructors can only touch their OWN courses.
+     * This is a DATA-level check (who owns this row?), not just a role check.
+     */
+    private void requireOwnerOrAdmin(Course course) {
+        if (SecurityUtils.hasAnyRole("ADMIN")) return;
+        User current = currentUserService.requireCurrentUser();
+        if (course.getInstructor() == null
+                || !course.getInstructor().getId().equals(current.getId())) {
+            throw new AccessDeniedException(
+                    "You can only modify courses you own.");
+        }
     }
 
     private String normalizeStatus(String raw) {

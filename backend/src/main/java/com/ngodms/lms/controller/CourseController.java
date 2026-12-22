@@ -3,6 +3,7 @@ package com.ngodms.lms.controller;
 import com.ngodms.common.response.ApiResponse;
 import com.ngodms.common.response.PagedResponse;
 import com.ngodms.common.web.Paging;
+import com.ngodms.config.SecurityUtils;
 import com.ngodms.lms.controller.docs.CourseControllerDocs;
 import com.ngodms.lms.dto.request.CourseRequest;
 import com.ngodms.lms.dto.response.CourseResponse;
@@ -54,9 +55,13 @@ public class CourseController implements CourseControllerDocs {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String sort) {
-        // Build a safe Pageable (clamps page size, validates sort field).
         var pageable = Paging.pageable(page, size, sort, SORTABLE_PROPERTIES);
         PagedResponse<CourseResponse> courses;
+        // Students who don't pass ?status= always see only ACTIVE courses.
+        // Staff see all statuses so they can manage DRAFT/ARCHIVED content.
+        if (status == null && SecurityUtils.isStudent()) {
+            status = "ACTIVE";
+        }
         // One endpoint, three behaviours: search beats status beats plain list.
         if (search != null && !search.isBlank()) {
             courses = courseService.searchCourses(search, pageable);

@@ -13,6 +13,7 @@ import com.ngodms.lms.repository.CourseMaterialRepository;
 import com.ngodms.lms.service.MaterialStorageService;
 import com.ngodms.lms.service.interfaces.CourseMaterialService;
 import com.ngodms.lms.service.interfaces.CourseService;
+import com.ngodms.lms.service.interfaces.NotificationService;
 import com.ngodms.config.SecurityUtils;
 import com.ngodms.user.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
@@ -56,6 +57,7 @@ public class CourseMaterialServiceImpl implements CourseMaterialService {
     private final CourseEnrollmentRepository enrollmentRepository;
     private final CurrentUserService currentUserService;
     private final MaterialStorageService storageService;
+    private final NotificationService notificationService;
 
     @Override
     public PagedResponse<CourseMaterialResponse> getAllMaterials(String type, Pageable pageable) {
@@ -118,9 +120,10 @@ public class CourseMaterialServiceImpl implements CourseMaterialService {
     @Override
     @Transactional
     public void deleteMaterial(Long id) {
-        if (!materialRepository.existsById(id)) {
-            throw new ResourceNotFoundException("CourseMaterial", id);
-        }
+        CourseMaterial material = materialRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("CourseMaterial", id));
+        // Remove the physical file first; silently ignored if it was URL-only or already gone.
+        storageService.delete(material.getStoredFileName());
         materialRepository.deleteById(id);
     }
 
@@ -149,7 +152,19 @@ public class CourseMaterialServiceImpl implements CourseMaterialService {
         // Persist first to get the row id, then set the client-facing download URL.
         material = materialRepository.save(material);
         material.setFileUrl("/api/lms/materials/files/" + material.getId());
-        return toResponse(materialRepository.save(material));
+        CourseMaterialResponse saved = toResponse(materialRepository.save(material));
+
+        // Notify all ENROLLED students in the course about new material.
+        enrollmentRepository.findByCourseId(courseId).stream()
+                .filter(e -> "ENROLLED".equals(e.getStatus()))
+                .forEach(e -> notificationService.create(
+                        e.getUser().getId(),
+                        "MATERIAL_UPLOADED",
+                        "New material in: " + course.getTitle(),
+                        "\"" + title.trim() + "\" has been added to " + course.getTitle() + ".",
+                        "/courses/" + courseId + "/materials"
+                ));
+        return saved;
     }
 
     @Override
