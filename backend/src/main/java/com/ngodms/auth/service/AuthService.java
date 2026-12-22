@@ -36,6 +36,8 @@ import java.util.Locale;
  *   3. Password change revokes the old access token so it can't be replayed.
  *   4. Reset codes are stored in the DB (survive restarts) and emailed to the user.
  *   5. Logout revokes both the access token and the refresh token.
+ *   6. Refresh token rotation: each /refresh call invalidates the used refresh token
+ *      so a stolen token can only be used once before it is blacklisted.
  */
 @Service
 @RequiredArgsConstructor
@@ -149,6 +151,11 @@ public class AuthService {
         if (Boolean.FALSE.equals(user.getActive())) {
             throw new BadRequestException("Refresh token is invalid or expired.");
         }
+
+        // Rotate: revoke the presented refresh token so it can never be reused.
+        // A stolen refresh token cannot be used twice — the first use invalidates it.
+        revocationService.revoke(refreshToken);
+
         return buildAuthResponse(user, "Token refreshed.");
     }
 
