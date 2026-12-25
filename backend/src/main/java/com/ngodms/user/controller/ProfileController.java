@@ -1,7 +1,7 @@
 package com.ngodms.user.controller;
 
 import com.ngodms.common.response.ApiResponse;
-import com.ngodms.config.security.SecurityUtils;
+import com.ngodms.security.SecurityUtils;
 import com.ngodms.user.controller.docs.ProfileControllerDocs;
 import com.ngodms.user.dto.UserRequest;
 import com.ngodms.user.dto.UserResponse;

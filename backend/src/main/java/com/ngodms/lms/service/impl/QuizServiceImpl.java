@@ -3,7 +3,7 @@ package com.ngodms.lms.service.impl;
 import com.ngodms.common.exception.BadRequestException;
 import com.ngodms.common.exception.ResourceNotFoundException;
 import com.ngodms.common.response.PagedResponse;
-import com.ngodms.config.security.SecurityUtils;
+import com.ngodms.security.SecurityUtils;
 import com.ngodms.lms.dto.request.QuizAttemptRequest;
 import com.ngodms.lms.dto.request.QuizQuestionRequest;
 import com.ngodms.lms.dto.request.QuizOptionRequest;

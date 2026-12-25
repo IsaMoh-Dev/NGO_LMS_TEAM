@@ -1,4 +1,4 @@
-package com.ngodms.config.security;
+package com.ngodms.security;
 
 import com.ngodms.common.exception.BadRequestException;
 import org.springframework.stereotype.Component;

@@ -24,7 +24,7 @@ import com.ngodms.lms.repository.QuizOptionRepository;
 import com.ngodms.lms.repository.QuizQuestionRepository;
 import com.ngodms.lms.repository.QuizRepository;
 import com.ngodms.lms.service.interfaces.CourseService;
-import com.ngodms.config.security.SecurityUtils;
+import com.ngodms.security.SecurityUtils;
 import com.ngodms.user.model.User;
 import com.ngodms.user.repository.UserRepository;
 import com.ngodms.user.service.CurrentUserService;

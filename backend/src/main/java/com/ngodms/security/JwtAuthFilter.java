@@ -1,4 +1,4 @@
-package com.ngodms.config.security;
+package com.ngodms.security;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

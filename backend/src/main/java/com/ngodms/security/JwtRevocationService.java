@@ -1,4 +1,4 @@
-package com.ngodms.config.security;
+package com.ngodms.security;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

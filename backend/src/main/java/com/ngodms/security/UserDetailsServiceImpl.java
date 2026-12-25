@@ -1,4 +1,4 @@
-package com.ngodms.config.security;
+package com.ngodms.security;
 
 import com.ngodms.user.model.User;
 import com.ngodms.user.repository.UserRepository;
