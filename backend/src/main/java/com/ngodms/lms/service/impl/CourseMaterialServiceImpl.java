@@ -10,7 +10,7 @@ import com.ngodms.lms.model.Course;
 import com.ngodms.lms.model.CourseMaterial;
 import com.ngodms.lms.repository.CourseEnrollmentRepository;
 import com.ngodms.lms.repository.CourseMaterialRepository;
-import com.ngodms.lms.service.MaterialStorageService;
+import com.ngodms.lms.service.impl.MaterialStorageService;
 import com.ngodms.lms.service.interfaces.CourseMaterialService;
 import com.ngodms.lms.service.interfaces.CourseService;
 import com.ngodms.lms.service.interfaces.NotificationService;

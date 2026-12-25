@@ -39,6 +39,12 @@ public interface AssignmentSubmissionRepository extends JpaRepository<Assignment
     @Query("delete from AssignmentSubmission s where s.student.id = :userId")
     void deleteByUserId(@Param("userId") Long userId);
 
+    // When the grader account is deleted, clear the graded_by_id FK
+    // so the submission row (and its grade) are kept but not broken.
+    @Modifying
+    @Query("update AssignmentSubmission s set s.gradedBy = null where s.gradedBy.id = :userId")
+    void clearGradedByForUser(@Param("userId") Long userId);
+
     @Modifying
     void deleteByAssignmentId(Long assignmentId);
 }

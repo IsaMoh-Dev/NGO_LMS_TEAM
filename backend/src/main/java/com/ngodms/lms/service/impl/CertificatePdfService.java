@@ -1,4 +1,4 @@
-package com.ngodms.lms.service;
+package com.ngodms.lms.service.impl;
 
 import com.lowagie.text.Document;
 import com.lowagie.text.Element;

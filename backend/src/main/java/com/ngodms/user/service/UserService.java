@@ -204,6 +204,8 @@ public class UserService {
         enrollmentRepository.deleteByUserId(id);
         attendanceRepository.deleteByUserId(id);
         certificateRepository.deleteByUserId(id);
+        // Clear graded_by FK first (staff who graded submissions), then delete student submissions.
+        assignmentSubmissionRepository.clearGradedByForUser(id);
         assignmentSubmissionRepository.deleteByUserId(id);
         // Remove posts the user authored, then threads they started.
         discussionPostRepository.deleteByAuthorId(id);

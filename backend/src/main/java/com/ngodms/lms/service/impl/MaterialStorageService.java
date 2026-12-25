@@ -1,4 +1,4 @@
-package com.ngodms.lms.service;
+package com.ngodms.lms.service.impl;
 
 import com.ngodms.common.exception.BadRequestException;
 import com.ngodms.common.exception.ResourceNotFoundException;

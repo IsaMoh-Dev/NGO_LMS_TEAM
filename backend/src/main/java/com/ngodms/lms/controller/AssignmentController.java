@@ -11,7 +11,7 @@ import com.ngodms.lms.dto.request.SubmissionRequest;
 import com.ngodms.lms.dto.response.AssignmentResponse;
 import com.ngodms.lms.dto.response.MaterialFileResponse;
 import com.ngodms.lms.dto.response.SubmissionResponse;
-import com.ngodms.lms.service.MaterialStorageService;
+import com.ngodms.lms.service.impl.MaterialStorageService;
 import com.ngodms.lms.service.interfaces.AssignmentService;
 import com.ngodms.user.model.User;
 import com.ngodms.user.service.CurrentUserService;
@@ -174,11 +174,25 @@ public class AssignmentController implements AssignmentControllerDocs {
                         assignmentService.submitFile(assignmentId, student.getId(), file)));
     }
 
-    // Download a submission file. The storedName is a UUID on disk — not guessable.
-    // Staff can download any file; students can only download their own submission.
+    // Download a submission file. Staff can download any; students only their own.
+    // Ownership check: load the submission whose fileUrl matches the storedName,
+    // then verify the caller is the student who submitted it (or staff).
     @GetMapping("/submissions/files/{storedName}")
     public ResponseEntity<Resource> downloadSubmissionFile(
             @PathVariable String storedName) {
+        // Students: only allow download if the file belongs to their own submission.
+        if (SecurityUtils.isStudent()) {
+            User current = currentUserService.requireCurrentUser();
+            // Find the submission that owns this file by matching fileUrl suffix.
+            boolean owns = assignmentService.getSubmissionsByStudent(current.getId())
+                    .stream()
+                    .anyMatch(s -> s.getFileUrl() != null
+                            && s.getFileUrl().endsWith("/" + storedName));
+            if (!owns) {
+                throw new org.springframework.security.access.AccessDeniedException(
+                        "You can only download your own submission files.");
+            }
+        }
         Resource resource = storageService.load(storedName);
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)

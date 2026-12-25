@@ -32,7 +32,23 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @Query("update Notification n set n.read = true where n.user.id = :userId and n.read = false")
     void markAllReadByUserId(@Param("userId") Long userId);
 
+    // Check if a deadline notification for this assignment was already sent today.
+    @Query("select count(n) > 0 from Notification n where n.user.id = :userId "
+         + "and n.type = 'ASSIGNMENT_DEADLINE' "
+         + "and n.link = :link "
+         + "and n.createdAt >= :since")
+    boolean existsDeadlineNotification(
+            @Param("userId") Long userId,
+            @Param("link") String link,
+            @Param("since") java.time.LocalDateTime since);
+
     // Cascade: remove all notifications when a user is deleted.
     @Modifying
     void deleteByUserId(Long userId);
+
+    // Remove notifications whose link starts with a course or assignment path.
+    // Used in deleteCourse() to clean up stale course/assignment notifications.
+    @Modifying
+    @Query("delete from Notification n where n.link like :prefix%")
+    void deleteByCourseLink(@Param("prefix") String linkPrefix);
 }

@@ -4,7 +4,7 @@ import com.ngodms.common.response.ApiResponse;
 import com.ngodms.config.swagger.CertificateControllerDocs;
 import com.ngodms.lms.dto.request.CertificateRequest;
 import com.ngodms.lms.dto.response.CertificateResponse;
-import com.ngodms.lms.service.CertificatePdfService;
+import com.ngodms.lms.service.impl.CertificatePdfService;
 import com.ngodms.lms.service.interfaces.CertificateService;
 import com.ngodms.user.model.User;
 import com.ngodms.user.service.CurrentUserService;

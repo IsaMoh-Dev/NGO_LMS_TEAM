@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 public class AssignmentRequest {
 
     @NotNull(message = "Course ID is required")
+    @NotNull(message = "Course ID is required")
     private Long courseId;
 
     @NotBlank(message = "Title is required")

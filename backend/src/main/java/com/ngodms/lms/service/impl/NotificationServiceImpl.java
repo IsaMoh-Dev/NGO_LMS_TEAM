@@ -53,6 +53,8 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public void create(Long userId, String type, String title, String message, String link) {
+        // Guard: skip notification if userId is null (e.g. course has no instructor).
+        if (userId == null) return;
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", userId));
         Notification n = new Notification();
@@ -144,15 +146,10 @@ public class NotificationServiceImpl implements NotificationService {
                 }
 
                 // Skip if we already sent a deadline notification for this
-                // assignment today (idempotency guard).
-                boolean alreadyNotified = notificationRepository
-                        .findByUserIdOrderByCreatedAtDesc(studentId, PageRequest.of(0, 100))
-                        .getContent().stream()
-                        .anyMatch(n -> "ASSIGNMENT_DEADLINE".equals(n.getType())
-                                && n.getLink() != null
-                                && n.getLink().contains("/assignments/" + assignment.getId())
-                                && n.getCreatedAt() != null
-                                && n.getCreatedAt().isAfter(now.toLocalDate().atStartOfDay()));
+                // assignment today — single DB query, no page size limit.
+                String link = "/assignments/" + assignment.getId();
+                boolean alreadyNotified = notificationRepository.existsDeadlineNotification(
+                        studentId, link, now.toLocalDate().atStartOfDay());
 
                 if (!alreadyNotified) {
                     create(
@@ -162,7 +159,7 @@ public class NotificationServiceImpl implements NotificationService {
                         "Your assignment \"" + assignment.getTitle()
                                 + "\" in " + assignment.getCourse().getTitle()
                                 + " is due in less than 24 hours.",
-                        "/assignments/" + assignment.getId()
+                        link
                     );
                     created++;
                 }

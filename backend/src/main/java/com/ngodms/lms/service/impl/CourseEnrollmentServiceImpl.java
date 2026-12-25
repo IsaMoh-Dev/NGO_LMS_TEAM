@@ -85,7 +85,16 @@ public class CourseEnrollmentServiceImpl implements CourseEnrollmentService {
             existing.setStatus("ENROLLED");
             existing.setEnrollmentDate(LocalDate.now());
             existing.setCompletionDate(null);
-            return toResponse(enrollmentRepository.save(existing));
+            EnrollmentResponse resp = toResponse(enrollmentRepository.save(existing));
+            // Also notify on re-enrollment.
+            notificationService.create(
+                    user.getId(),
+                    "ENROLLED",
+                    "Re-enrolled in: " + course.getTitle(),
+                    "You have been re-enrolled in \"" + course.getTitle() + "\".",
+                    "/courses/" + course.getId()
+            );
+            return resp;
         }
 
         CourseEnrollment enrollment = new CourseEnrollment();
@@ -124,10 +133,20 @@ public class CourseEnrollmentServiceImpl implements CourseEnrollmentService {
 
         CourseEnrollment enrollment = findOrThrow(id);
         enrollment.setStatus(normalized);
-        // Keep the completion date consistent with the status instead of leaving a
-        // stale completion date behind when a record moves off COMPLETED.
+        // Keep the completion date consistent with the status.
         enrollment.setCompletionDate("COMPLETED".equals(normalized) ? LocalDate.now() : null);
-        return toResponse(enrollmentRepository.save(enrollment));
+        EnrollmentResponse resp = toResponse(enrollmentRepository.save(enrollment));
+        // Notify the student when their course is marked as completed.
+        if ("COMPLETED".equals(normalized)) {
+            notificationService.create(
+                    enrollment.getUser().getId(),
+                    "ENROLLMENT_COMPLETED",
+                    "Course completed: " + enrollment.getCourse().getTitle(),
+                    "Congratulations! You have completed \"" + enrollment.getCourse().getTitle() + "\".",
+                    "/courses/" + enrollment.getCourse().getId()
+            );
+        }
+        return resp;
     }
 
     /**

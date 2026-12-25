@@ -1,4 +1,4 @@
-package com.ngodms.lms.service;
+package com.ngodms.lms.service.scheduler;
 
 import com.ngodms.lms.service.interfaces.NotificationService;
 import lombok.RequiredArgsConstructor;

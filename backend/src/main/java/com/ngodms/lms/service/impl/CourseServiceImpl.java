@@ -18,6 +18,7 @@ import com.ngodms.lms.repository.AssignmentRepository;
 import com.ngodms.lms.repository.AssignmentSubmissionRepository;
 import com.ngodms.lms.repository.DiscussionPostRepository;
 import com.ngodms.lms.repository.DiscussionThreadRepository;
+import com.ngodms.lms.repository.NotificationRepository;
 import com.ngodms.lms.repository.QuizAttemptAnswerRepository;
 import com.ngodms.lms.repository.QuizAttemptRepository;
 import com.ngodms.lms.repository.QuizOptionRepository;
@@ -78,6 +79,7 @@ public class CourseServiceImpl implements CourseService {
     private final AssignmentSubmissionRepository assignmentSubmissionRepository;
     private final DiscussionPostRepository discussionPostRepository;
     private final DiscussionThreadRepository discussionThreadRepository;
+    private final NotificationRepository notificationRepository;
     private final CurrentUserService currentUserService;
 
     @Override
@@ -182,6 +184,9 @@ public class CourseServiceImpl implements CourseService {
             discussionPostRepository.deleteByThreadIdIn(threadIds);
         }
         discussionThreadRepository.deleteByCourseId(id);
+        // Remove stale notifications that link to this course or its assignments/materials.
+        notificationRepository.deleteByCourseLink("/courses/" + id);
+        notificationRepository.deleteByCourseLink("/assignments/");
         courseRepository.delete(course);
     }
 

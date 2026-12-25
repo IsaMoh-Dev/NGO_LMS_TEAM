@@ -12,9 +12,10 @@ import com.ngodms.lms.model.Assignment;
 import com.ngodms.lms.model.AssignmentSubmission;
 import com.ngodms.lms.repository.AssignmentRepository;
 import com.ngodms.lms.repository.AssignmentSubmissionRepository;
+import com.ngodms.lms.repository.CourseEnrollmentRepository;
 import com.ngodms.lms.repository.DiscussionPostRepository;
 import com.ngodms.lms.repository.DiscussionThreadRepository;
-import com.ngodms.lms.service.MaterialStorageService;
+import com.ngodms.lms.service.impl.MaterialStorageService;
 import com.ngodms.lms.service.interfaces.AssignmentService;
 import com.ngodms.lms.service.interfaces.CourseService;
 import com.ngodms.lms.service.interfaces.NotificationService;
@@ -61,6 +62,7 @@ public class AssignmentServiceImpl implements AssignmentService {
     private final MaterialStorageService storageService;
     private final CourseService courseService;
     private final UserRepository userRepository;
+    private final CourseEnrollmentRepository enrollmentRepository;
     private final NotificationService notificationService;
 
     @Override
@@ -136,6 +138,12 @@ public class AssignmentServiceImpl implements AssignmentService {
         User student = userRepository.findById(studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", studentId));
 
+        // Student must be enrolled in the course — same guard as quiz attempts.
+        if (!enrollmentRepository.existsByCourseIdAndUserId(assignment.getCourse().getId(), studentId)) {
+            throw new BadRequestException(
+                    "You must be enrolled in the course to submit this assignment.");
+        }
+
         // Allow re-submission: update existing row if one already exists.
         AssignmentSubmission sub = submissionRepository
                 .findByAssignmentIdAndStudentId(assignmentId, studentId)
@@ -149,7 +157,18 @@ public class AssignmentServiceImpl implements AssignmentService {
         sub.setStatus("SUBMITTED");
 
         try {
-            return toSubmissionResponse(submissionRepository.save(sub));
+            SubmissionResponse resp = toSubmissionResponse(submissionRepository.save(sub));
+            // Notify the course instructor that a student submitted.
+            notificationService.create(
+                    assignment.getCourse().getInstructor() != null
+                            ? assignment.getCourse().getInstructor().getId()
+                            : null,
+                    "ASSIGNMENT_SUBMITTED",
+                    student.getFullName() + " submitted: " + assignment.getTitle(),
+                    "A new submission is ready to grade for \"" + assignment.getTitle() + "\".",
+                    "/assignments/" + assignmentId + "/submissions"
+            );
+            return resp;
         } catch (DataIntegrityViolationException e) {
             throw new BadRequestException("A submission already exists for this assignment.");
         }

@@ -25,6 +25,7 @@ import com.ngodms.lms.repository.QuizOptionRepository;
 import com.ngodms.lms.repository.QuizQuestionRepository;
 import com.ngodms.lms.repository.QuizRepository;
 import com.ngodms.lms.service.interfaces.CourseService;
+import com.ngodms.lms.service.interfaces.NotificationService;
 import com.ngodms.lms.service.interfaces.QuizService;
 import com.ngodms.user.model.User;
 import com.ngodms.user.repository.UserRepository;
@@ -87,6 +88,7 @@ public class QuizServiceImpl implements QuizService {
     private final CourseService courseService;
     private final UserRepository userRepository;
     private final CurrentUserService currentUserService;
+    private final NotificationService notificationService;
 
     @Override
     public PagedResponse<QuizResponse> getAllQuizzes(String type, Pageable pageable) {
@@ -283,7 +285,19 @@ public class QuizServiceImpl implements QuizService {
         attempt.setScore(score);
         attempt.setStatus("SUBMITTED");
 
-        return toAttemptResponse(attemptRepository.save(attempt));
+        QuizAttemptResponse resp = toAttemptResponse(attemptRepository.save(attempt));
+        // Notify the student whether they passed or failed.
+        boolean passed = score.compareTo(quiz.getPassingMarks()) >= 0;
+        notificationService.create(
+                attempt.getUser().getId(),
+                "QUIZ_SUBMITTED",
+                (passed ? "Passed" : "Failed") + ": " + quiz.getTitle(),
+                "Your score: " + score.stripTrailingZeros().toPlainString()
+                        + "/" + quiz.getTotalMarks().stripTrailingZeros().toPlainString()
+                        + ". " + (passed ? "You passed!" : "Better luck next time."),
+                "/quizzes/" + quiz.getId() + "/attempts"
+        );
+        return resp;
     }
 
     @Override
