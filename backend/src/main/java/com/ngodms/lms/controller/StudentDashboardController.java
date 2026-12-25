@@ -1,7 +1,7 @@
 package com.ngodms.lms.controller;
 
 import com.ngodms.common.response.ApiResponse;
-import com.ngodms.lms.controller.docs.StudentDashboardControllerDocs;
+import com.ngodms.config.swagger.StudentDashboardControllerDocs;
 import com.ngodms.lms.dto.response.StudentDashboardResponse;
 import com.ngodms.lms.service.interfaces.StudentDashboardService;
 import com.ngodms.user.model.User;

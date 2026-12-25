@@ -3,7 +3,7 @@ package com.ngodms.user.controller;
 import com.ngodms.common.response.ApiResponse;
 import com.ngodms.common.response.PagedResponse;
 import com.ngodms.common.web.Paging;
-import com.ngodms.user.controller.docs.UserControllerDocs;
+import com.ngodms.config.swagger.UserControllerDocs;
 import com.ngodms.user.dto.UserRequest;
 import com.ngodms.user.dto.UserResponse;
 import com.ngodms.user.service.UserService;

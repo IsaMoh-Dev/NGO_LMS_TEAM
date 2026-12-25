@@ -2,7 +2,7 @@ package com.ngodms.lms.controller;
 
 import com.ngodms.common.response.ApiResponse;
 import com.ngodms.security.SecurityUtils;
-import com.ngodms.lms.controller.docs.CourseEnrollmentControllerDocs;
+import com.ngodms.config.swagger.CourseEnrollmentControllerDocs;
 import com.ngodms.lms.dto.request.EnrollmentRequest;
 import com.ngodms.lms.dto.response.EnrollmentResponse;
 import com.ngodms.lms.service.interfaces.CourseEnrollmentService;

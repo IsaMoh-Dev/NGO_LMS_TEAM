@@ -1,4 +1,4 @@
-package com.ngodms.auth.controller.docs;
+package com.ngodms.config.swagger;
 
 import com.ngodms.auth.dto.AuthResponse;
 import com.ngodms.auth.dto.ChangePasswordRequest;

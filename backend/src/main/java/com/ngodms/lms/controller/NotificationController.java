@@ -2,7 +2,7 @@ package com.ngodms.lms.controller;
 
 import com.ngodms.common.response.ApiResponse;
 import com.ngodms.common.response.PagedResponse;
-import com.ngodms.lms.controller.docs.NotificationControllerDocs;
+import com.ngodms.config.swagger.NotificationControllerDocs;
 import com.ngodms.lms.dto.response.NotificationResponse;
 import com.ngodms.lms.service.interfaces.NotificationService;
 import com.ngodms.user.model.User;

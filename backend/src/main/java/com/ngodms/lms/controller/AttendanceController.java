@@ -1,7 +1,7 @@
 package com.ngodms.lms.controller;
 
 import com.ngodms.common.response.ApiResponse;
-import com.ngodms.lms.controller.docs.AttendanceControllerDocs;
+import com.ngodms.config.swagger.AttendanceControllerDocs;
 import com.ngodms.lms.dto.request.AttendanceRequest;
 import com.ngodms.lms.dto.response.AttendanceResponse;
 import com.ngodms.lms.service.interfaces.AttendanceService;

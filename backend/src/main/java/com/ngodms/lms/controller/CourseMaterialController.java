@@ -3,7 +3,7 @@ package com.ngodms.lms.controller;
 import com.ngodms.common.response.ApiResponse;
 import com.ngodms.common.response.PagedResponse;
 import com.ngodms.common.web.Paging;
-import com.ngodms.lms.controller.docs.CourseMaterialControllerDocs;
+import com.ngodms.config.swagger.CourseMaterialControllerDocs;
 import com.ngodms.lms.dto.request.CourseMaterialRequest;
 import com.ngodms.lms.dto.response.CourseMaterialResponse;
 import com.ngodms.lms.dto.response.MaterialFileResponse;

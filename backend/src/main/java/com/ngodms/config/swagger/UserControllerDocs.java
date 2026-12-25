@@ -1,4 +1,4 @@
-package com.ngodms.user.controller.docs;
+package com.ngodms.config.swagger;
 
 import com.ngodms.common.response.ApiResponse;
 import com.ngodms.common.response.PagedResponse;

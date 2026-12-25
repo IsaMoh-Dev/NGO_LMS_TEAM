@@ -4,7 +4,7 @@ import com.ngodms.common.response.ApiResponse;
 import com.ngodms.common.response.PagedResponse;
 import com.ngodms.common.web.Paging;
 import com.ngodms.security.SecurityUtils;
-import com.ngodms.lms.controller.docs.QuizControllerDocs;
+import com.ngodms.config.swagger.QuizControllerDocs;
 import com.ngodms.lms.dto.request.QuizAttemptRequest;
 import com.ngodms.lms.dto.request.QuizRequest;
 import com.ngodms.lms.dto.request.QuizSubmitRequest;

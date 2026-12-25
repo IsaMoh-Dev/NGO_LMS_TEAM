@@ -1,7 +1,7 @@
 package com.ngodms.lms.controller;
 
 import com.ngodms.common.response.ApiResponse;
-import com.ngodms.lms.controller.docs.LmsDashboardControllerDocs;
+import com.ngodms.config.swagger.LmsDashboardControllerDocs;
 import com.ngodms.lms.dto.response.DashboardResponse;
 import com.ngodms.lms.service.interfaces.DashboardService;
 import lombok.RequiredArgsConstructor;

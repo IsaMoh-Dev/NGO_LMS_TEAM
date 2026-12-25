@@ -1,7 +1,7 @@
 package com.ngodms.lms.controller;
 
 import com.ngodms.common.response.ApiResponse;
-import com.ngodms.lms.controller.docs.CertificateControllerDocs;
+import com.ngodms.config.swagger.CertificateControllerDocs;
 import com.ngodms.lms.dto.request.CertificateRequest;
 import com.ngodms.lms.dto.response.CertificateResponse;
 import com.ngodms.lms.service.CertificatePdfService;

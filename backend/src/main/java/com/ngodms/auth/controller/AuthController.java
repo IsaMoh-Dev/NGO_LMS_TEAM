@@ -1,6 +1,6 @@
 package com.ngodms.auth.controller;
 
-import com.ngodms.auth.controller.docs.AuthControllerDocs;
+import com.ngodms.config.swagger.AuthControllerDocs;
 import com.ngodms.auth.dto.AuthResponse;
 import com.ngodms.auth.dto.ChangePasswordRequest;
 import com.ngodms.auth.dto.ForgotPasswordRequest;

@@ -2,7 +2,7 @@ package com.ngodms.lms.controller;
 
 import com.ngodms.common.response.ApiResponse;
 import com.ngodms.security.SecurityUtils;
-import com.ngodms.lms.controller.docs.DiscussionControllerDocs;
+import com.ngodms.config.swagger.DiscussionControllerDocs;
 import com.ngodms.lms.dto.request.PostRequest;
 import com.ngodms.lms.dto.request.ThreadRequest;
 import com.ngodms.lms.dto.response.PostResponse;
