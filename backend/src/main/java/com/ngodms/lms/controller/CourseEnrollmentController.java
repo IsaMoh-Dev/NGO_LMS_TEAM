@@ -1,7 +1,7 @@
 package com.ngodms.lms.controller;
 
 import com.ngodms.common.response.ApiResponse;
-import com.ngodms.config.SecurityUtils;
+import com.ngodms.config.security.SecurityUtils;
 import com.ngodms.lms.controller.docs.CourseEnrollmentControllerDocs;
 import com.ngodms.lms.dto.request.EnrollmentRequest;
 import com.ngodms.lms.dto.response.EnrollmentResponse;

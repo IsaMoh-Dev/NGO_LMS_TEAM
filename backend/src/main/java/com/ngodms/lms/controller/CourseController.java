@@ -3,7 +3,7 @@ package com.ngodms.lms.controller;
 import com.ngodms.common.response.ApiResponse;
 import com.ngodms.common.response.PagedResponse;
 import com.ngodms.common.web.Paging;
-import com.ngodms.config.SecurityUtils;
+import com.ngodms.config.security.SecurityUtils;
 import com.ngodms.lms.controller.docs.CourseControllerDocs;
 import com.ngodms.lms.dto.request.CourseRequest;
 import com.ngodms.lms.dto.response.CourseResponse;

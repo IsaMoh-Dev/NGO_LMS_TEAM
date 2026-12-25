@@ -1,4 +1,4 @@
-package com.ngodms.config;
+package com.ngodms.config.security;
 
 import com.ngodms.user.model.User;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,12 +59,12 @@ class JwtUtilTest {
 
     @Test
     void legacyRolesMapToCanonicalAuthorities() {
-        assertEquals("ADMIN", UserDetailsServiceImpl.canonicalRole("MANAGER"));
-        // TEACHER is no longer a valid role — it maps to STUDENT (unknown → default)
-        assertEquals("STUDENT", UserDetailsServiceImpl.canonicalRole("TEACHER"));
-        assertEquals("STUDENT", UserDetailsServiceImpl.canonicalRole("USER"));
-        assertEquals("ADMIN", UserDetailsServiceImpl.canonicalRole("ADMIN"));
+        // Same package as UserDetailsServiceImpl so canonicalRole() is accessible.
+        assertEquals("ADMIN",      UserDetailsServiceImpl.canonicalRole("MANAGER"));
+        assertEquals("STUDENT",    UserDetailsServiceImpl.canonicalRole("TEACHER"));
+        assertEquals("STUDENT",    UserDetailsServiceImpl.canonicalRole("USER"));
+        assertEquals("ADMIN",      UserDetailsServiceImpl.canonicalRole("ADMIN"));
         assertEquals("INSTRUCTOR", UserDetailsServiceImpl.canonicalRole("INSTRUCTOR"));
-        assertEquals("STUDENT", UserDetailsServiceImpl.canonicalRole(null));
+        assertEquals("STUDENT",    UserDetailsServiceImpl.canonicalRole(null));
     }
 }

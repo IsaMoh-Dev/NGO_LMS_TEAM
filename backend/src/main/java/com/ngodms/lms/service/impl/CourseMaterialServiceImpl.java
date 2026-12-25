@@ -14,7 +14,7 @@ import com.ngodms.lms.service.MaterialStorageService;
 import com.ngodms.lms.service.interfaces.CourseMaterialService;
 import com.ngodms.lms.service.interfaces.CourseService;
 import com.ngodms.lms.service.interfaces.NotificationService;
-import com.ngodms.config.SecurityUtils;
+import com.ngodms.config.security.SecurityUtils;
 import com.ngodms.user.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

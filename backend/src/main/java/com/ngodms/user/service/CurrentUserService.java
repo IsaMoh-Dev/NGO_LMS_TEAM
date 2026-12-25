@@ -1,6 +1,6 @@
 package com.ngodms.user.service;
 
-import com.ngodms.config.SecurityUtils;
+import com.ngodms.config.security.SecurityUtils;
 import com.ngodms.user.model.User;
 import com.ngodms.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;

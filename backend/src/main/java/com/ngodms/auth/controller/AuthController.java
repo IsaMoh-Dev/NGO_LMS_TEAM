@@ -11,7 +11,7 @@ import com.ngodms.auth.dto.RegisterRequest;
 import com.ngodms.auth.dto.ResetPasswordRequest;
 import com.ngodms.auth.service.AuthService;
 import com.ngodms.common.response.ApiResponse;
-import com.ngodms.config.SecurityUtils;
+import com.ngodms.config.security.SecurityUtils;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
