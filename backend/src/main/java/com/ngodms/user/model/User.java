@@ -42,7 +42,18 @@ public class User extends BaseEntity {  // inherits id, createdAt, updatedAt
     private String role;
 
     // Setting this to false immediately blocks login.
-    // JwtAuthFilter also checks this on every request via UserDetailsServiceImpl.
     @Column(nullable = false)
     private Boolean active = true;
+
+    // Short bio shown on the user's profile page.
+    @Column(columnDefinition = "TEXT")
+    private String bio;
+
+    // URL to the user's profile picture/avatar.
+    @Column(name = "profile_image_url", length = 500)
+    private String profileImageUrl;
+
+    // Which NGO, department, or unit this person belongs to.
+    @Column(length = 200)
+    private String organization;
 }

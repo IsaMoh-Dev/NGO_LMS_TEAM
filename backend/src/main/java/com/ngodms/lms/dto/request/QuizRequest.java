@@ -40,6 +40,15 @@ public class QuizRequest {
     /** Free label such as QUIZ or EXAM. Defaults to QUIZ. */
     private String type;
 
+    /** Instructions shown before the student starts the attempt. */
+    private String instructions;
+
+    /** Maximum number of attempts allowed; null uses retakesAllowed logic. */
+    private Integer maxAttempts;
+
+    /** If true, questions are shown in a random order each attempt. */
+    private Boolean shuffleQuestions;
+
     /** Supplying this array REPLACES all existing questions and options on update. */
     @Valid
     private List<QuizQuestionRequest> questions;

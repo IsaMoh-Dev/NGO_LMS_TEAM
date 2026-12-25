@@ -62,4 +62,8 @@ public class Certificate extends BaseEntity {
 
     @Column(columnDefinition = "TEXT")
     private String description;
+
+    // Achievement level: DISTINCTION, MERIT, PASS — optional.
+    @Column(length = 30)
+    private String grade;
 }

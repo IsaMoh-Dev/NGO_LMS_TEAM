@@ -249,9 +249,16 @@ public class AssignmentServiceImpl implements AssignmentService {
     private void apply(Assignment a, AssignmentRequest request) {
         a.setTitle(request.getTitle());
         a.setDescription(request.getDescription());
+        a.setInstructions(request.getInstructions());
         a.setDueDate(request.getDueDate());
-        if (request.getMaxScore() != null) {
-            a.setMaxScore(request.getMaxScore());
+        if (request.getMaxScore() != null) a.setMaxScore(request.getMaxScore());
+        if (request.getSubmissionType() != null) {
+            String st = request.getSubmissionType().trim().toUpperCase(Locale.ROOT);
+            if (!Set.of("TEXT","FILE","BOTH").contains(st)) {
+                throw new BadRequestException("Unsupported submissionType: " + request.getSubmissionType()
+                        + ". Allowed: TEXT, FILE, BOTH.");
+            }
+            a.setSubmissionType(st);
         }
         if (request.getStatus() != null) {
             String normalized = request.getStatus().trim().toUpperCase(Locale.ROOT);
@@ -276,9 +283,11 @@ public class AssignmentServiceImpl implements AssignmentService {
         resp.setCourseTitle(a.getCourse().getTitle());
         resp.setTitle(a.getTitle());
         resp.setDescription(a.getDescription());
+        resp.setInstructions(a.getInstructions());
         resp.setDueDate(a.getDueDate());
         resp.setMaxScore(a.getMaxScore());
         resp.setStatus(a.getStatus());
+        resp.setSubmissionType(a.getSubmissionType());
         resp.setSubmissionCount(submissionRepository.countByAssignmentId(a.getId()));
         resp.setCreatedAt(a.getCreatedAt());
         resp.setUpdatedAt(a.getUpdatedAt());

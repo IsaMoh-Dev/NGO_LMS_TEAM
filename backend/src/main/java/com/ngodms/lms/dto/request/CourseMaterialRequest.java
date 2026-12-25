@@ -24,4 +24,10 @@ public class CourseMaterialRequest {
 
     /** VIDEO, AUDIO, PDF, DOCUMENT, PRESENTATION, LINK, IMAGE or OTHER. Defaults to OTHER. */
     private String materialType;
+
+    /** Display order inside the course (0 = first). Defaults to 0. */
+    private Integer orderIndex;
+
+    /** If false, only staff can see this material (draft). Defaults to true. */
+    private Boolean isPublished;
 }

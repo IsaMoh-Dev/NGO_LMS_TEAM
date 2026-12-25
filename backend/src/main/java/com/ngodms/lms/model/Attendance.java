@@ -52,4 +52,8 @@ public class Attendance extends BaseEntity {
     // PRESENT / ABSENT / LATE / EXCUSED
     @Column(nullable = false, length = 20)
     private String status;
+
+    // Optional instructor note, e.g. "joined online", "left early".
+    @Column(columnDefinition = "TEXT")
+    private String notes;
 }

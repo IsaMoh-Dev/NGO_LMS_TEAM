@@ -123,13 +123,8 @@ public class CourseServiceImpl implements CourseService {
         rejectDuplicateTitle(request.getTitle(), instructor, null);
 
         Course course = new Course();
-        course.setTitle(request.getTitle());
-        course.setDescription(request.getDescription());
-        course.setInstructor(instructor);
-        course.setDuration(request.getDuration());
-        course.setStatus(request.getStatus() != null
-                ? normalizeStatus(request.getStatus())
-                : "ACTIVE");
+        applyCourseRequest(course, request, instructor);
+        course.setStatus(request.getStatus() != null ? normalizeStatus(request.getStatus()) : "ACTIVE");
 
         return toResponse(courseRepository.save(course));
     }
@@ -142,15 +137,29 @@ public class CourseServiceImpl implements CourseService {
         User instructor = resolveInstructor(request.getInstructorId(), course.getInstructor());
         rejectDuplicateTitle(request.getTitle(), instructor, id);
 
-        course.setTitle(request.getTitle());
-        course.setDescription(request.getDescription());
-        course.setInstructor(instructor);
-        course.setDuration(request.getDuration());
+        applyCourseRequest(course, request, instructor);
         if (request.getStatus() != null) {
             course.setStatus(normalizeStatus(request.getStatus()));
         }
 
         return toResponse(courseRepository.save(course));
+    }
+
+    // Applies all editable fields from the request to a course entity.
+    private void applyCourseRequest(Course course, CourseRequest request, User instructor) {
+        course.setTitle(request.getTitle());
+        course.setShortDescription(request.getShortDescription());
+        course.setDescription(request.getDescription());
+        course.setInstructor(instructor);
+        course.setDuration(request.getDuration());
+        course.setThumbnailUrl(request.getThumbnailUrl());
+        course.setCategory(request.getCategory());
+        if (request.getLevel() != null) course.setLevel(request.getLevel().trim().toUpperCase(Locale.ROOT));
+        if (request.getLanguage() != null) course.setLanguage(request.getLanguage());
+        course.setStartDate(request.getStartDate());
+        course.setEndDate(request.getEndDate());
+        course.setMaxEnrollments(request.getMaxEnrollments());
+        if (request.getCertificateEnabled() != null) course.setCertificateEnabled(request.getCertificateEnabled());
     }
 
     @Override
@@ -239,11 +248,20 @@ public class CourseServiceImpl implements CourseService {
         CourseResponse resp = new CourseResponse();
         resp.setId(c.getId());
         resp.setTitle(c.getTitle());
+        resp.setShortDescription(c.getShortDescription());
         resp.setDescription(c.getDescription());
         resp.setInstructorId(c.getInstructor() != null ? c.getInstructor().getId() : null);
         resp.setInstructorName(c.getInstructor() != null ? c.getInstructor().getFullName() : null);
         resp.setDuration(c.getDuration());
         resp.setStatus(c.getStatus());
+        resp.setThumbnailUrl(c.getThumbnailUrl());
+        resp.setCategory(c.getCategory());
+        resp.setLevel(c.getLevel());
+        resp.setLanguage(c.getLanguage());
+        resp.setStartDate(c.getStartDate());
+        resp.setEndDate(c.getEndDate());
+        resp.setMaxEnrollments(c.getMaxEnrollments());
+        resp.setCertificateEnabled(c.isCertificateEnabled());
         resp.setMaterialCount(materialCount);
         resp.setQuizCount(quizCount);
         resp.setCreatedAt(c.getCreatedAt());

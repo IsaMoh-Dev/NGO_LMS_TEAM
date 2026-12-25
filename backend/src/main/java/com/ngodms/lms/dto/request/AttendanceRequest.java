@@ -24,4 +24,7 @@ public class AttendanceRequest {
     /** PRESENT, ABSENT, LATE or EXCUSED. */
     @NotBlank(message = "Attendance status is required")
     private String status;
+
+    /** Optional instructor note, e.g. "joined online", "left early". */
+    private String notes;
 }

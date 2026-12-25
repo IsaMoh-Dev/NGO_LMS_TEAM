@@ -47,6 +47,17 @@ public class Assignment extends BaseEntity {
     @Column(name = "due_date")
     private LocalDateTime dueDate;  // null = no deadline
 
+    // Detailed task brief — more specific than description.
+    @Column(columnDefinition = "TEXT")
+    private String instructions;
+
+    // What kind of submission is accepted:
+    //   TEXT — written answer only
+    //   FILE — uploaded file only
+    //   BOTH — either text or file (default)
+    @Column(name = "submission_type", nullable = false, length = 20)
+    private String submissionType = "BOTH";
+
     // Maximum achievable score, default 100
     @Column(name = "max_score", nullable = false, precision = 8, scale = 2)
     private BigDecimal maxScore = new BigDecimal("100");

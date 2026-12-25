@@ -16,6 +16,8 @@ public class AttendanceResponse {
     private LocalDate sessionDate;
     /** PRESENT, ABSENT, LATE or EXCUSED. */
     private String status;
+    /** Optional instructor note. */
+    private String notes;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

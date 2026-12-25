@@ -30,4 +30,13 @@ public class UserRequest {
 
     /** Null on update means keep existing value; defaults to true on create. */
     private Boolean active;
+
+    /** Short bio shown on the profile page. */
+    private String bio;
+
+    /** URL to the user's profile picture/avatar. */
+    private String profileImageUrl;
+
+    /** NGO, department or unit this person belongs to. */
+    private String organization;
 }

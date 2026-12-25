@@ -14,10 +14,13 @@ public class QuizResponse {
     private String courseTitle;
     private String title;
     private String description;
+    private String instructions;
     private BigDecimal totalMarks;
     private BigDecimal passingMarks;
     private Integer durationMinutes;
     private Boolean retakesAllowed;
+    private Integer maxAttempts;
+    private boolean shuffleQuestions;
     /** Free label such as QUIZ or EXAM. */
     private String type;
     private Integer questionCount;

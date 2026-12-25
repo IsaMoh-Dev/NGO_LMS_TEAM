@@ -59,4 +59,16 @@ public class Quiz extends BaseEntity {
     // Free label: "QUIZ", "EXAM", etc.
     @Column(nullable = false, length = 30)
     private String type = "QUIZ";
+
+    // Instructions shown to the student before they start the attempt.
+    @Column(columnDefinition = "TEXT")
+    private String instructions;
+
+    // Maximum number of attempts allowed; null means same as retakesAllowed logic.
+    @Column(name = "max_attempts")
+    private Integer maxAttempts;
+
+    // If true, questions are shown in a random order each attempt.
+    @Column(name = "shuffle_questions", nullable = false)
+    private boolean shuffleQuestions = false;
 }

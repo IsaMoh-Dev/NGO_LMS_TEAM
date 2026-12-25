@@ -21,4 +21,7 @@ public class CertificateRequest {
     private BigDecimal score;
 
     private String description;
+
+    /** Achievement level: DISTINCTION, MERIT or PASS. */
+    private String grade;
 }

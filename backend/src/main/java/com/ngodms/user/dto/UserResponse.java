@@ -14,6 +14,9 @@ public class UserResponse {
     private String email;
     private String role;
     private String phone;
+    private String bio;
+    private String profileImageUrl;
+    private String organization;
     /** ACTIVE when sign-in is allowed, INACTIVE otherwise. */
     private String status;
     private LocalDateTime createdAt;
@@ -25,6 +28,9 @@ public class UserResponse {
         resp.setEmail(user.getEmail());
         resp.setRole(user.getRole());
         resp.setPhone(user.getPhoneNumber());
+        resp.setBio(user.getBio());
+        resp.setProfileImageUrl(user.getProfileImageUrl());
+        resp.setOrganization(user.getOrganization());
         resp.setStatus(Boolean.FALSE.equals(user.getActive()) ? "INACTIVE" : "ACTIVE");
         resp.setCreatedAt(user.getCreatedAt());
         return resp;

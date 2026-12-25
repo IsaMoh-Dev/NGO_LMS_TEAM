@@ -66,6 +66,7 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         if (existing != null) {
             existing.setStatus(status);
+            existing.setNotes(request.getNotes());
             return toResponse(attendanceRepository.save(existing));
         }
 
@@ -74,6 +75,7 @@ public class AttendanceServiceImpl implements AttendanceService {
         attendance.setUser(user);
         attendance.setSessionDate(request.getSessionDate());
         attendance.setStatus(status);
+        attendance.setNotes(request.getNotes());
 
         try {
             return toResponse(attendanceRepository.save(attendance));
@@ -142,6 +144,7 @@ public class AttendanceServiceImpl implements AttendanceService {
         resp.setUserName(a.getUser().getFullName());
         resp.setSessionDate(a.getSessionDate());
         resp.setStatus(a.getStatus());
+        resp.setNotes(a.getNotes());
         resp.setCreatedAt(a.getCreatedAt());
         resp.setUpdatedAt(a.getUpdatedAt());
         return resp;

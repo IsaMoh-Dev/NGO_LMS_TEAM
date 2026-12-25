@@ -216,6 +216,8 @@ public class CourseMaterialServiceImpl implements CourseMaterialService {
         material.setMaterialType(request.getMaterialType() == null || request.getMaterialType().isBlank()
                 ? "OTHER"
                 : requireSupportedType(request.getMaterialType()));
+        if (request.getOrderIndex() != null) material.setOrderIndex(request.getOrderIndex());
+        if (request.getIsPublished() != null) material.setIsPublished(request.getIsPublished());
     }
 
     private String requireSupportedType(String raw) {
@@ -242,6 +244,8 @@ public class CourseMaterialServiceImpl implements CourseMaterialService {
         resp.setDescription(m.getDescription());
         resp.setFileUrl(m.getFileUrl());
         resp.setMaterialType(m.getMaterialType());
+        resp.setOrderIndex(m.getOrderIndex());
+        resp.setIsPublished(m.isIsPublished());
         resp.setUploadedAt(m.getUploadedAt());
         return resp;
     }

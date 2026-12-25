@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 public class AssignmentRequest {
 
     @NotNull(message = "Course ID is required")
-    @NotNull(message = "Course ID is required")
     private Long courseId;
 
     @NotBlank(message = "Title is required")
@@ -22,6 +21,9 @@ public class AssignmentRequest {
     private String title;
 
     private String description;
+
+    /** Detailed task brief shown to students (more specific than description). */
+    private String instructions;
 
     /** Submission deadline; null means open-ended. */
     private LocalDateTime dueDate;
@@ -32,4 +34,7 @@ public class AssignmentRequest {
 
     /** OPEN, CLOSED or ARCHIVED. Defaults to OPEN. */
     private String status;
+
+    /** What kind of submission is accepted: TEXT, FILE or BOTH. Defaults to BOTH. */
+    private String submissionType;
 }

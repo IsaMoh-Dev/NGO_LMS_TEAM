@@ -126,9 +126,10 @@ public class UserService {
         if (request.getFullName() != null && !request.getFullName().isBlank()) {
             user.setFullName(request.getFullName().trim());
         }
-        if (request.getPhoneNumber() != null) {
-            user.setPhoneNumber(request.getPhoneNumber());
-        }
+        if (request.getPhoneNumber() != null) user.setPhoneNumber(request.getPhoneNumber());
+        if (request.getBio() != null) user.setBio(request.getBio());
+        if (request.getProfileImageUrl() != null) user.setProfileImageUrl(request.getProfileImageUrl());
+        if (request.getOrganization() != null) user.setOrganization(request.getOrganization());
         return UserResponse.from(userRepository.save(user));
     }
 
@@ -154,6 +155,9 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(normalizeRole(request.getRole()));
         user.setPhoneNumber(request.getPhoneNumber());
+        user.setBio(request.getBio());
+        user.setProfileImageUrl(request.getProfileImageUrl());
+        user.setOrganization(request.getOrganization());
         user.setActive(request.getActive() == null || request.getActive());
         return persist(user, "A user with this email already exists.");
     }
@@ -176,12 +180,11 @@ public class UserService {
         if (request.getRole() != null) {
             user.setRole(normalizeRole(request.getRole()));
         }
-        if (request.getPhoneNumber() != null) {
-            user.setPhoneNumber(request.getPhoneNumber());
-        }
-        if (request.getActive() != null) {
-            user.setActive(request.getActive());
-        }
+        if (request.getPhoneNumber() != null) user.setPhoneNumber(request.getPhoneNumber());
+        if (request.getBio() != null) user.setBio(request.getBio());
+        if (request.getProfileImageUrl() != null) user.setProfileImageUrl(request.getProfileImageUrl());
+        if (request.getOrganization() != null) user.setOrganization(request.getOrganization());
+        if (request.getActive() != null) user.setActive(request.getActive());
         if (request.getPassword() != null && !request.getPassword().isBlank()) {
             user.setPassword(passwordEncoder.encode(request.getPassword()));
         }

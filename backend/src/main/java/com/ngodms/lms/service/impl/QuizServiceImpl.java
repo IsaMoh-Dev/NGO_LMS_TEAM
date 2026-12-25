@@ -340,6 +340,9 @@ public class QuizServiceImpl implements QuizService {
         quiz.setDurationMinutes(request.getDurationMinutes());
         quiz.setRetakesAllowed(Boolean.TRUE.equals(request.getRetakesAllowed()));
         quiz.setType(request.getType() != null ? request.getType() : "QUIZ");
+        quiz.setInstructions(request.getInstructions());
+        if (request.getMaxAttempts() != null) quiz.setMaxAttempts(request.getMaxAttempts());
+        quiz.setShuffleQuestions(Boolean.TRUE.equals(request.getShuffleQuestions()));
         return quiz;
     }
 
@@ -485,10 +488,13 @@ public class QuizServiceImpl implements QuizService {
         resp.setCourseTitle(quiz.getCourse().getTitle());
         resp.setTitle(quiz.getTitle());
         resp.setDescription(quiz.getDescription());
+        resp.setInstructions(quiz.getInstructions());
         resp.setTotalMarks(quiz.getTotalMarks());
         resp.setPassingMarks(quiz.getPassingMarks());
         resp.setDurationMinutes(quiz.getDurationMinutes());
         resp.setRetakesAllowed(Boolean.TRUE.equals(quiz.getRetakesAllowed()));
+        resp.setMaxAttempts(quiz.getMaxAttempts());
+        resp.setShuffleQuestions(quiz.isShuffleQuestions());
         resp.setType(quiz.getType());
         resp.setCreatedAt(quiz.getCreatedAt());
         return resp;

@@ -58,6 +58,14 @@ public class CourseMaterial extends BaseEntity {
     @Column(name = "material_type", length = 50)
     private String materialType;
 
+    // Controls the display order inside the course (0 = first).
+    @Column(name = "order_index", nullable = false)
+    private int orderIndex = 0;
+
+    // Draft materials (false) are only visible to staff.
+    @Column(name = "is_published", nullable = false)
+    private boolean isPublished = true;
+
     @Column(name = "uploaded_at", updatable = false)
     private LocalDateTime uploadedAt;
 }

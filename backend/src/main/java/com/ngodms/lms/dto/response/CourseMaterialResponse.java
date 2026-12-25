@@ -15,5 +15,8 @@ public class CourseMaterialResponse {
     private String fileUrl;
     /** VIDEO, AUDIO, PDF, DOCUMENT, PRESENTATION, LINK, IMAGE or OTHER. */
     private String materialType;
+    private int orderIndex;
+    /** False means draft — only visible to staff. */
+    private boolean isPublished;
     private LocalDateTime uploadedAt;
 }

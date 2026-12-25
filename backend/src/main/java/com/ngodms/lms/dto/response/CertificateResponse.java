@@ -17,5 +17,7 @@ public class CertificateResponse {
     private String userName;
     private LocalDateTime issuedAt;
     private BigDecimal score;
+    /** DISTINCTION, MERIT or PASS. */
+    private String grade;
     private String description;
 }

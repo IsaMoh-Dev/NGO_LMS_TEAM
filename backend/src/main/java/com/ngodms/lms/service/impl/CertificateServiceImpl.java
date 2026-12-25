@@ -73,6 +73,7 @@ public class CertificateServiceImpl implements CertificateService {
         certificate.setIssuedAt(LocalDateTime.now());
         certificate.setScore(request.getScore());
         certificate.setDescription(request.getDescription());
+        certificate.setGrade(request.getGrade());
 
         try {
             CertificateResponse resp = toResponse(certificateRepository.save(certificate));
@@ -131,6 +132,7 @@ public class CertificateServiceImpl implements CertificateService {
         resp.setUserName(c.getUser().getFullName());
         resp.setIssuedAt(c.getIssuedAt());
         resp.setScore(c.getScore());
+        resp.setGrade(c.getGrade());
         resp.setDescription(c.getDescription());
         return resp;
     }
